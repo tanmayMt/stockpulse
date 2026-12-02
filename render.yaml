@@ -5,6 +5,7 @@ services:
     runtime: node
     plan: free
     rootDir: backend
+    # Migrate during build only (not on start) to avoid advisory-lock races on restart
     buildCommand: npm ci && npx prisma generate && npx prisma migrate deploy
     startCommand: npm start
     healthCheckPath: /api/health
@@ -15,8 +16,11 @@ services:
         value: production
       - key: HOST
         value: "0.0.0.0"
-      # Set manually in the Render dashboard to your Neon connection string
+      # Neon POOLED connection string (may include "-pooler")
       - key: DATABASE_URL
+        sync: false
+      # Neon DIRECT connection string (NO "-pooler") — required for migrate deploy
+      - key: DIRECT_URL
         sync: false
       - key: JWT_SECRET
         generateValue: true
@@ -24,14 +28,11 @@ services:
         generateValue: true
       - key: JWT_EXPIRES_IN
         value: 1d
-      # Exact Vercel frontend origin, e.g. https://stockpulse.vercel.app
       - key: FRONTEND_URL
         sync: false
       - key: CACHE_TTL_SECONDS
         value: 60
       - key: COOKIE_SECURE
         value: "true"
-      # Use "lax" if the Vercel app proxies /api to Render (recommended).
-      # Use "none" only when the browser calls the Render URL directly.
       - key: COOKIE_SAMESITE
         value: "none"

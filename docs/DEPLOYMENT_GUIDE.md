@@ -6,10 +6,15 @@ Do not claim a live deployment until URLs are verified.
 
 ## 1. Neon database
 
-1. Create a Neon project and copy the pooled connection string.
-2. Set it as `DATABASE_URL` on the Render backend service (include `sslmode=require`).
-3. Migrations run during the Render build: `npx prisma migrate deploy`
-4. Optionally run seed once from a one-off shell: `npm run prisma:seed` (metadata only).
+1. Create a Neon project.
+2. Copy **both** connection strings from Neon:
+   - **Pooled** (hostname contains `-pooler`) → `DATABASE_URL`
+   - **Direct** (hostname does **not** contain `-pooler`) → `DIRECT_URL`
+3. Both should include `sslmode=require`.
+4. Prisma uses `DIRECT_URL` for migrations (advisory locks fail through PgBouncer/pooler — Prisma `P1002`).
+5. Migrations run during the Render **build**: `npx prisma migrate deploy`
+6. Do **not** run migrate in the Start Command (causes lock timeouts on restarts).
+7. Optionally seed once from a one-off shell: `npm run prisma:seed` (metadata only).
 
 ## 2. Render backend
 
@@ -21,7 +26,7 @@ Do not claim a live deployment until URLs are verified.
 | **Runtime** | Node |
 | **Node version** | `22` (`NODE_VERSION=22`) |
 | **Build Command** | `npm ci && npx prisma generate && npx prisma migrate deploy` |
-| **Start Command** | `npm start` |
+| **Start Command** | `npm start` (do **not** run migrate here) |
 | **Health Check Path** | `/api/health` |
 
 `npm ci` requires `backend/package-lock.json` to be committed. Do **not** set Root Directory to the repo root — the root `package.json` has no lockfile and will fail with `npm error EUSAGE`.
@@ -35,7 +40,8 @@ Blueprint files:
 
 | Variable | Notes |
 | --- | --- |
-| `DATABASE_URL` | Neon connection string |
+| `DATABASE_URL` | Neon **pooled** connection string (`-pooler` host) |
+| `DIRECT_URL` | Neon **direct** connection string (no `-pooler`) |
 | `JWT_SECRET` | Long random secret |
 | `CSRF_SECRET` | Long random secret |
 | `FRONTEND_URL` | Exact Vercel origin, e.g. `https://stockpulse.vercel.app` |

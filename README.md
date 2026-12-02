@@ -92,7 +92,8 @@ cd frontend && npm install && npm run dev
 ```env
 PORT=5000
 NODE_ENV=development
-DATABASE_URL=postgresql://USER:PASSWORD@HOST:5432/stockpulse?sslmode=require
+DATABASE_URL=postgresql://USER:PASSWORD@HOST-pooler:5432/stockpulse?sslmode=require
+DIRECT_URL=postgresql://USER:PASSWORD@HOST:5432/stockpulse?sslmode=require
 JWT_SECRET=change-me-to-a-long-random-secret
 JWT_EXPIRES_IN=1d
 FRONTEND_URL=http://localhost:3000
@@ -190,6 +191,9 @@ Build Command:  npm ci && npx prisma generate && npx prisma migrate deploy
 Start Command:  npm start
 Node version:   22
 ```
+
+Set both `DATABASE_URL` (pooled) and `DIRECT_URL` (direct, no `-pooler`) from Neon.  
+Do not put `prisma migrate deploy` in the Start Command — that causes `P1002` advisory lock timeouts.
 
 `backend/package-lock.json` must be committed (`npm ci` fails without it).
 
