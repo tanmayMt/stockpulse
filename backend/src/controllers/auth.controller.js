@@ -29,19 +29,19 @@ function clearAuthCookie(res) {
 
 const register = asyncHandler(async (req, res) => {
   const user = await authService.register(req.body);
-  // Auto-login after registration
   const { token } = await authService.login({
     email: req.body.email,
     password: req.body.password,
   });
   setAuthCookie(res, token, false);
-  return success(res, { user }, null, 201);
+  // accessToken supports cross-origin SPAs when third-party cookies are blocked
+  return success(res, { user, accessToken: token }, null, 201);
 });
 
 const login = asyncHandler(async (req, res) => {
   const { user, token } = await authService.login(req.body);
   setAuthCookie(res, token, Boolean(req.body.rememberMe));
-  return success(res, { user });
+  return success(res, { user, accessToken: token });
 });
 
 const logout = asyncHandler(async (req, res) => {

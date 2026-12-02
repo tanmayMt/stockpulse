@@ -2,8 +2,19 @@ const authService = require('../services/auth.service');
 const { AppError } = require('../utils/AppError');
 const { asyncHandler } = require('../utils/asyncHandler');
 
+function extractAccessToken(req) {
+  const cookieToken = req.cookies?.token;
+  if (cookieToken) return cookieToken;
+
+  const header = req.headers.authorization || req.headers.Authorization;
+  if (!header || typeof header !== 'string') return null;
+  const [scheme, token] = header.split(' ');
+  if (scheme?.toLowerCase() !== 'bearer' || !token) return null;
+  return token.trim();
+}
+
 const authenticate = asyncHandler(async (req, res, next) => {
-  const token = req.cookies?.token;
+  const token = extractAccessToken(req);
   if (!token) {
     throw new AppError('Authentication required.', 401, 'UNAUTHORIZED');
   }
@@ -15,7 +26,7 @@ const authenticate = asyncHandler(async (req, res, next) => {
 });
 
 const optionalAuth = asyncHandler(async (req, res, next) => {
-  const token = req.cookies?.token;
+  const token = extractAccessToken(req);
   if (!token) {
     req.user = null;
     return next();
@@ -29,4 +40,4 @@ const optionalAuth = asyncHandler(async (req, res, next) => {
   next();
 });
 
-module.exports = { authenticate, optionalAuth };
+module.exports = { authenticate, optionalAuth, extractAccessToken };

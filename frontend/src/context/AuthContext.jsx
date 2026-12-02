@@ -1,6 +1,11 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { authService } from '../services/authService';
-import { ensureCsrfToken, getErrorMessage } from '../services/api';
+import {
+  clearAccessToken,
+  ensureCsrfToken,
+  getErrorMessage,
+  setAccessToken,
+} from '../services/api';
 
 const AuthContext = createContext(null);
 
@@ -14,6 +19,7 @@ export function AuthProvider({ children }) {
       const res = await authService.me();
       setUser(res.data.user);
     } catch {
+      clearAccessToken();
       setUser(null);
     } finally {
       setLoading(false);
@@ -26,6 +32,7 @@ export function AuthProvider({ children }) {
 
   const login = async (payload) => {
     const res = await authService.login(payload);
+    if (res.data.accessToken) setAccessToken(res.data.accessToken);
     await ensureCsrfToken(true);
     setUser(res.data.user);
     return res.data.user;
@@ -33,6 +40,7 @@ export function AuthProvider({ children }) {
 
   const register = async (payload) => {
     const res = await authService.register(payload);
+    if (res.data.accessToken) setAccessToken(res.data.accessToken);
     await ensureCsrfToken(true);
     setUser(res.data.user);
     return res.data.user;
@@ -42,6 +50,7 @@ export function AuthProvider({ children }) {
     try {
       await authService.logout();
     } finally {
+      clearAccessToken();
       await ensureCsrfToken(true);
       setUser(null);
     }

@@ -14,7 +14,7 @@ or
 { "success": false, "error": { "message": "...", "code": "..." } }
 ```
 
-Mutating requests require header `X-CSRF-Token` from `GET /api/csrf-token`. Authenticated routes require the `token` HttpOnly cookie.
+Mutating requests require header `X-CSRF-Token` from `GET /api/csrf-token`. Authenticated routes accept the `token` HttpOnly cookie and/or `Authorization: Bearer <accessToken>` (returned by login/register for cross-origin clients).
 
 ## Auth
 

@@ -1,8 +1,8 @@
 import axios from 'axios';
 
 // Prefer same-origin `/api` (Vite proxy locally, Vercel rewrite in production)
-// so auth/CSRF cookies stay first-party.
 const API_URL = import.meta.env.VITE_API_URL || '/api';
+const ACCESS_TOKEN_KEY = 'sp_access_token';
 
 export const api = axios.create({
   baseURL: API_URL,
@@ -12,12 +12,36 @@ export const api = axios.create({
 
 let csrfToken = null;
 let csrfPromise = null;
+let accessToken = null;
+
+try {
+  accessToken = sessionStorage.getItem(ACCESS_TOKEN_KEY);
+} catch {
+  accessToken = null;
+}
+
+export function setAccessToken(token) {
+  accessToken = token || null;
+  try {
+    if (token) sessionStorage.setItem(ACCESS_TOKEN_KEY, token);
+    else sessionStorage.removeItem(ACCESS_TOKEN_KEY);
+  } catch {
+    // ignore storage failures
+  }
+}
+
+export function clearAccessToken() {
+  setAccessToken(null);
+}
+
+export function getAccessToken() {
+  return accessToken;
+}
 
 export async function ensureCsrfToken(force = false) {
   if (csrfToken && !force) return csrfToken;
   if (csrfPromise) {
     if (!force) return csrfPromise;
-    // Wait for in-flight fetch, then force a fresh one
     try {
       await csrfPromise;
     } catch {
@@ -42,10 +66,15 @@ export async function ensureCsrfToken(force = false) {
 }
 
 api.interceptors.request.use(async (config) => {
+  config.headers = config.headers || {};
+
+  if (accessToken) {
+    config.headers.Authorization = `Bearer ${accessToken}`;
+  }
+
   const method = (config.method || 'get').toLowerCase();
   if (!['get', 'head', 'options'].includes(method)) {
     const token = await ensureCsrfToken();
-    config.headers = config.headers || {};
     config.headers['X-CSRF-Token'] = token;
   }
   return config;
@@ -62,6 +91,9 @@ api.interceptors.response.use(
       const token = await ensureCsrfToken(true);
       original.headers = original.headers || {};
       original.headers['X-CSRF-Token'] = token;
+      if (accessToken) {
+        original.headers.Authorization = `Bearer ${accessToken}`;
+      }
       return api(original);
     }
     return Promise.reject(error);

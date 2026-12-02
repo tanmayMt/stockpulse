@@ -47,18 +47,21 @@ Blueprint files:
 | `CACHE_TTL_SECONDS` | `60` |
 | `JWT_EXPIRES_IN` | `1d` |
 
-### Avoiding `Invalid CSRF token` / login 403 in production
+### Auth across Vercel ↔ Render
 
-CSRF uses **signed header tokens** (no CSRF cookie), so login no longer depends on third-party CSRF cookies.
+Browsers often block third-party cookies when the SPA host differs from the API host. StockPulse therefore supports:
 
-Auth still uses HttpOnly cookies. For reliable sessions:
+1. **HttpOnly cookie** (`token`) — preferred when same-site via Vercel `/api` rewrite
+2. **Bearer `accessToken`** — returned on login/register and sent as `Authorization: Bearer …` when cookies are blocked
 
-1. Frontend `VITE_API_URL=/api`
+Recommended production setup:
+
+1. Vercel env: `VITE_API_URL=/api`
 2. `frontend/vercel.json` rewrite `/api/:path*` → `https://stockpulse-pl2d.onrender.com/api/:path*`
-3. Backend `FRONTEND_URL` = exact Vercel origin (scheme + host, no trailing slash)
-4. Prefer `COOKIE_SAMESITE=lax` with the Vercel proxy; use `COOKIE_SAMESITE=none` + `COOKIE_SECURE=true` only if the browser calls Render directly
+3. Render env: `FRONTEND_URL` = exact Vercel origin (no trailing slash)
+4. `COOKIE_SAMESITE=lax` with the proxy (or `none` + `COOKIE_SECURE=true` for direct Render calls)
 
-Render must allow your Vercel origin in `FRONTEND_URL` or CORS/login will fail.
+If the browser Network tab still shows calls to `https://…onrender.com` instead of your Vercel `/api/…`, the frontend was built with a full Render `VITE_API_URL` — rebuild with `/api`.
 
 Do **not** set a fixed `PORT` in Render — Render injects `PORT` automatically. The Express app listens on `process.env.PORT` and binds `0.0.0.0`.
 
