@@ -155,7 +155,7 @@ Full reference: `docs/API_DOCUMENTATION.md`
 
 - bcrypt password hashes (cost 12)
 - JWT in HttpOnly cookies (`Secure` + `SameSite` tuned per environment)
-- Double-submit CSRF tokens for mutating requests
+- Signed header CSRF tokens for mutating requests (`X-CSRF-Token`)
 - Helmet, restricted CORS, Zod validation, Prisma parameterized queries
 - Auth rate limiting
 

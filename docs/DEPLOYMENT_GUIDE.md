@@ -47,18 +47,18 @@ Blueprint files:
 | `CACHE_TTL_SECONDS` | `60` |
 | `JWT_EXPIRES_IN` | `1d` |
 
-### Avoiding `Invalid CSRF token` in production
+### Avoiding `Invalid CSRF token` / login 403 in production
 
-Browsers increasingly block **third-party cookies**. If the Vercel site calls `https://*.onrender.com/api` directly, auth/CSRF cookies may not stick.
+CSRF uses **signed header tokens** (no CSRF cookie), so login no longer depends on third-party CSRF cookies.
 
-Recommended setup:
+Auth still uses HttpOnly cookies. For reliable sessions:
 
 1. Frontend `VITE_API_URL=/api`
-2. `frontend/vercel.json` rewrite `/api/*` → your Render API
-3. Backend `FRONTEND_URL=https://your-app.vercel.app`
-4. Prefer `COOKIE_SAMESITE=lax` when using the Vercel proxy (first-party cookies)
+2. `frontend/vercel.json` rewrite `/api/:path*` → `https://stockpulse-pl2d.onrender.com/api/:path*`
+3. Backend `FRONTEND_URL` = exact Vercel origin (scheme + host, no trailing slash)
+4. Prefer `COOKIE_SAMESITE=lax` with the Vercel proxy; use `COOKIE_SAMESITE=none` + `COOKIE_SECURE=true` only if the browser calls Render directly
 
-If you must call Render directly from the browser, keep `COOKIE_SAMESITE=none` and `COOKIE_SECURE=true`.
+Render must allow your Vercel origin in `FRONTEND_URL` or CORS/login will fail.
 
 Do **not** set a fixed `PORT` in Render — Render injects `PORT` automatically. The Express app listens on `process.env.PORT` and binds `0.0.0.0`.
 

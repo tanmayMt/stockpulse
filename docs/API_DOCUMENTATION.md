@@ -83,4 +83,4 @@ DB ping + last successful market fetch timestamp.
 
 ### GET `/csrf-token`
 
-Issues CSRF cookie + token body.
+Issues a signed CSRF token in the response body (header-only validation; no CSRF cookie).

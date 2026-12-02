@@ -3,24 +3,28 @@ const { env } = require('../config/env');
 const { success } = require('../utils/response');
 const { asyncHandler } = require('../utils/asyncHandler');
 
-function setAuthCookie(res, token, rememberMe = false) {
-  const maxAge = rememberMe ? 30 * 24 * 60 * 60 * 1000 : 24 * 60 * 60 * 1000;
-  res.cookie('token', token, {
+function authCookieOptions(maxAge) {
+  const options = {
     httpOnly: true,
     secure: env.cookieSecure,
     sameSite: env.cookieSameSite,
-    maxAge,
     path: '/',
-  });
+  };
+  if (maxAge != null) options.maxAge = maxAge;
+  // CHIPS: helps Chrome accept cross-site auth cookies when SameSite=None
+  if (env.cookieSameSite === 'none' && env.cookieSecure) {
+    options.partitioned = true;
+  }
+  return options;
+}
+
+function setAuthCookie(res, token, rememberMe = false) {
+  const maxAge = rememberMe ? 30 * 24 * 60 * 60 * 1000 : 24 * 60 * 60 * 1000;
+  res.cookie('token', token, authCookieOptions(maxAge));
 }
 
 function clearAuthCookie(res) {
-  res.clearCookie('token', {
-    httpOnly: true,
-    secure: env.cookieSecure,
-    sameSite: env.cookieSameSite,
-    path: '/',
-  });
+  res.clearCookie('token', authCookieOptions());
 }
 
 const register = asyncHandler(async (req, res) => {

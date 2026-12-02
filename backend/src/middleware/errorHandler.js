@@ -17,7 +17,12 @@ function errorHandler(err, req, res, next) {
     });
   }
 
-  if (err.code === 'EBADCSRFTOKEN' || err.message === 'invalid csrf token') {
+  if (
+    err.code === 'EBADCSRFTOKEN' ||
+    err.code === 'CSRF_INVALID' ||
+    err.message === 'invalid csrf token' ||
+    err.message === 'Invalid CSRF token.'
+  ) {
     return res.status(403).json({
       success: false,
       error: { message: 'Invalid CSRF token.', code: 'CSRF_INVALID' },

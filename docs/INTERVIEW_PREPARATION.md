@@ -23,7 +23,7 @@ Why not localStorage? XSS can steal tokens from JS-accessible storage. HttpOnly 
 
 ## CSRF
 
-Cookie auth is vulnerable to cross-site form posts. StockPulse uses double-submit CSRF: server sets a CSRF cookie and the client echoes the token in `X-CSRF-Token` on mutating calls.
+Cookie auth is vulnerable to cross-site form posts. StockPulse issues a **signed header CSRF token** from `GET /api/csrf-token`. Mutating requests must send it as `X-CSRF-Token`. Attackers cannot read the token cross-origin (CORS) and cannot set custom headers with classic form CSRF, so no CSRF cookie is required (important when browsers block third-party cookies).
 
 ## Database relationships
 
