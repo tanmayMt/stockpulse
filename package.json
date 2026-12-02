@@ -1,0 +1,15 @@
+{
+  "name": "stockpulse-dashboard",
+  "version": "1.0.0",
+  "private": true,
+  "description": "StockPulse – full-stack stock market dashboard",
+  "scripts": {
+    "install:all": "npm install --prefix backend && npm install --prefix frontend",
+    "dev:backend": "npm run dev --prefix backend",
+    "dev:frontend": "npm run dev --prefix frontend",
+    "test": "npm test --prefix backend",
+    "build": "npm run build --prefix frontend",
+    "prisma:migrate": "npm run prisma:migrate --prefix backend",
+    "prisma:seed": "npm run prisma:seed --prefix backend"
+  }
+}

@@ -1,0 +1,89 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --sp-bg: #f4f6f8;
+  --sp-surface: #ffffff;
+  --sp-border: #e2e8f0;
+  --sp-text: #0f172a;
+  --sp-muted: #64748b;
+  --sp-accent: #0f766e;
+  --sp-accent-soft: #ccfbf1;
+  --sp-up: #15803d;
+  --sp-down: #b91c1c;
+  --sp-sidebar: #0b1220;
+  --sp-sidebar-text: #e2e8f0;
+  --font-sans: "Segoe UI", "IBM Plex Sans", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+}
+
+.dark {
+  --sp-bg: #0b1220;
+  --sp-surface: #121a2b;
+  --sp-border: #243044;
+  --sp-text: #e8eef7;
+  --sp-muted: #94a3b8;
+  --sp-accent: #2dd4bf;
+  --sp-accent-soft: #134e4a;
+  --sp-up: #4ade80;
+  --sp-down: #f87171;
+  --sp-sidebar: #070b14;
+  --sp-sidebar-text: #e2e8f0;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  background: var(--sp-bg);
+  color: var(--sp-text);
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button,
+input,
+select {
+  font: inherit;
+}
+
+.skeleton {
+  background: linear-gradient(90deg, var(--sp-border) 25%, transparent 50%, var(--sp-border) 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.2s infinite linear;
+  border-radius: 8px;
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+.toast-stack {
+  position: fixed;
+  right: 1rem;
+  bottom: 1rem;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  max-width: min(24rem, calc(100vw - 2rem));
+}
