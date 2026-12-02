@@ -6,15 +6,32 @@ Do not claim a live deployment until URLs are verified.
 
 ## 1. Neon database
 
-1. Create a Neon project and copy the connection string.
-2. Set it as `DATABASE_URL` for the backend.
-3. Run migrations from CI/start command: `npx prisma migrate deploy`
-4. Optionally run `npm run prisma:seed` once.
+1. Create a Neon project and copy the pooled connection string.
+2. Set it as `DATABASE_URL` on the Render backend service (include `sslmode=require`).
+3. Migrations run during the Render build: `npx prisma migrate deploy`
+4. Optionally run seed once from a one-off shell: `npm run prisma:seed` (metadata only).
 
 ## 2. Render backend
 
-1. Create a Web Service from the `backend` directory (see `backend/render.yaml`).
-2. Environment variables:
+### Critical settings
+
+| Setting | Value |
+| --- | --- |
+| **Root Directory** | `backend` |
+| **Runtime** | Node |
+| **Node version** | `22` (`NODE_VERSION=22`) |
+| **Build Command** | `npm ci && npx prisma generate && npx prisma migrate deploy` |
+| **Start Command** | `npm start` |
+| **Health Check Path** | `/api/health` |
+
+`npm ci` requires `backend/package-lock.json` to be committed. Do **not** set Root Directory to the repo root — the root `package.json` has no lockfile and will fail with `npm error EUSAGE`.
+
+Blueprint files:
+
+- Repo root: `render.yaml` (`rootDir: backend`)
+- Also mirrored under `backend/render.yaml` for services created with Root Directory = `backend`
+
+### Environment variables
 
 | Variable | Notes |
 | --- | --- |
@@ -23,22 +40,24 @@ Do not claim a live deployment until URLs are verified.
 | `CSRF_SECRET` | Long random secret |
 | `FRONTEND_URL` | Exact Vercel origin, e.g. `https://stockpulse.vercel.app` |
 | `NODE_ENV` | `production` |
+| `NODE_VERSION` | `22` |
+| `HOST` | `0.0.0.0` (optional; server defaults to this) |
 | `COOKIE_SECURE` | `true` |
 | `CACHE_TTL_SECONDS` | `60` |
 | `JWT_EXPIRES_IN` | `1d` |
 
-3. Build: `npm install && npx prisma generate && npx prisma migrate deploy`
-4. Start: `npm start`
-5. Health check: `GET /api/health`
+Do **not** set a fixed `PORT` in Render — Render injects `PORT` automatically. The Express app listens on `process.env.PORT` and binds `0.0.0.0`.
+
+### Why Prisma is a production dependency
+
+`prisma` (CLI) lives in `backend` **dependencies** (not only `devDependencies`) so `npx prisma generate` and `npx prisma migrate deploy` work when Render installs with `NODE_ENV=production`.
 
 ## 3. Vercel frontend
 
-1. Import the `frontend` directory.
+1. Set the Vercel project Root Directory to `frontend`.
 2. Set `VITE_API_URL` to `https://YOUR-RENDER-SERVICE.onrender.com/api`
-3. Prefer documenting cross-origin cookie needs:
-   - Backend `FRONTEND_URL` must match the Vercel origin
-   - Cookies use `SameSite=None; Secure` in production
-4. Optional: update `frontend/vercel.json` rewrite destination if you proxy `/api` same-origin (helps cookies). Same-site routing is preferred when possible.
+3. Backend `FRONTEND_URL` must match the Vercel origin exactly.
+4. Cookies use `SameSite=None; Secure` in production for cross-origin auth.
 
 ## 4. Production authentication checklist
 
@@ -46,13 +65,27 @@ Do not claim a live deployment until URLs are verified.
 - [ ] `COOKIE_SECURE=true`
 - [ ] CORS origin equals frontend URL
 - [ ] CSRF token fetched before login/register
-- [ ] JWT secret not committed
+- [ ] JWT / DB secrets not committed
 - [ ] Health endpoint returns `healthy`
+- [ ] Render Root Directory is `backend`
+- [ ] `backend/package-lock.json` is in git
 
-## 5. Verify
+## 5. Local production-install smoke test
 
 ```bash
-curl https://YOUR-API/api/health
+cd backend
+npm ci
+npx prisma generate
+npx prisma migrate deploy
+npm start
+```
+
+Then: `curl http://localhost:$PORT/api/health` (or port 5000 locally).
+
+## 6. Verify deployed API
+
+```bash
+curl https://YOUR-API.onrender.com/api/health
 ```
 
 Open the Vercel URL, register a user, confirm quotes load, add a watchlist item, and refresh to confirm persistence.

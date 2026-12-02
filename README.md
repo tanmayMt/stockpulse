@@ -1,7 +1,4 @@
 # StockPulse
-
-Full-stack stock market dashboard for ZAMBETEK IT SOLUTION PVT. LTD. (AROKON VENTURES) technical assignment.
-
 StockPulse provides authenticated users with a market overview, stock explorer, historical charts, and a persistent personal watchlist. Market data is retrieved server-side from Yahoo Finance via the unofficial `yahoo-finance2` library.
 
 ## Application purpose
@@ -181,9 +178,20 @@ npm run build
 
 See `docs/DEPLOYMENT_GUIDE.md`.
 
-- Frontend: Vercel
-- Backend: Render (`backend/render.yaml`)
+- Frontend: Vercel (Root Directory `frontend`)
+- Backend: Render (Root Directory **`backend`**)
 - Database: Neon PostgreSQL
+
+### Render commands (backend)
+
+```text
+Root Directory: backend
+Build Command:  npm ci && npx prisma generate && npx prisma migrate deploy
+Start Command:  npm start
+Node version:   22
+```
+
+`backend/package-lock.json` must be committed (`npm ci` fails without it).
 
 **GitHub repository:** _placeholder – add after push_  
 **Live demo:** _placeholder – add after verified deployment_

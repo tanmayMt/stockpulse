@@ -14,8 +14,10 @@ async function start() {
     process.exit(1);
   }
 
-  app.listen(env.PORT, () => {
-    consoleLog('log', `StockPulse API listening on port ${env.PORT}`);
+  // Bind 0.0.0.0 so Render's health checks and public routing can reach the process
+  const host = process.env.HOST || '0.0.0.0';
+  app.listen(env.PORT, host, () => {
+    consoleLog('log', `StockPulse API listening on ${host}:${env.PORT}`);
     consoleLog('log', `Frontend origin allowed: ${env.FRONTEND_URL}`);
   });
 }

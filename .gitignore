@@ -14,3 +14,7 @@ backend/node_modules/
 frontend/node_modules/
 *.sqlite
 .prisma/
+
+# Keep lockfiles tracked — required for `npm ci` on Render
+!package-lock.json
+!**/package-lock.json

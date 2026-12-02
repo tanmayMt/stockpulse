@@ -1,0 +1,33 @@
+# Render Blueprint — deploy from the monorepo root with backend as rootDir.
+services:
+  - type: web
+    name: stockpulse-api
+    runtime: node
+    plan: free
+    rootDir: backend
+    buildCommand: npm ci && npx prisma generate && npx prisma migrate deploy
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: NODE_ENV
+        value: production
+      - key: HOST
+        value: "0.0.0.0"
+      # Set manually in the Render dashboard to your Neon connection string
+      - key: DATABASE_URL
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: CSRF_SECRET
+        generateValue: true
+      - key: JWT_EXPIRES_IN
+        value: 1d
+      # Exact Vercel frontend origin, e.g. https://stockpulse.vercel.app
+      - key: FRONTEND_URL
+        sync: false
+      - key: CACHE_TTL_SECONDS
+        value: 60
+      - key: COOKIE_SECURE
+        value: "true"
