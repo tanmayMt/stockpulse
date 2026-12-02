@@ -13,6 +13,7 @@ const envSchema = z.object({
     .string()
     .optional()
     .transform((v) => (v === undefined ? undefined : v === 'true')),
+  COOKIE_SAMESITE: z.enum(['lax', 'none', 'strict']).optional(),
   CSRF_SECRET: z.string().min(16).optional(),
 });
 
@@ -23,15 +24,24 @@ function loadEnv() {
     throw new Error(`Invalid environment configuration: ${details}`);
   }
 
-  const env = parsed.data;
-  const isProd = env.NODE_ENV === 'production';
+  const data = parsed.data;
+  const isProd = data.NODE_ENV === 'production';
+  const cookieSecure = data.COOKIE_SECURE ?? isProd;
+  // Prefer same-site "lax" when frontend proxies /api (first-party cookies).
+  // Use "none" only for true cross-site API calls (requires Secure).
+  const cookieSameSite = data.COOKIE_SAMESITE || (isProd ? 'none' : 'lax');
+
+  if (cookieSameSite === 'none' && !cookieSecure) {
+    throw new Error('COOKIE_SAMESITE=none requires COOKIE_SECURE=true');
+  }
 
   return {
-    ...env,
+    ...data,
     isProd,
-    isTest: env.NODE_ENV === 'test',
-    cookieSecure: env.COOKIE_SECURE ?? isProd,
-    csrfSecret: env.CSRF_SECRET || env.JWT_SECRET,
+    isTest: data.NODE_ENV === 'test',
+    cookieSecure,
+    cookieSameSite,
+    csrfSecret: data.CSRF_SECRET || data.JWT_SECRET,
   };
 }
 

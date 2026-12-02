@@ -43,8 +43,22 @@ Blueprint files:
 | `NODE_VERSION` | `22` |
 | `HOST` | `0.0.0.0` (optional; server defaults to this) |
 | `COOKIE_SECURE` | `true` |
+| `COOKIE_SAMESITE` | `none` if browser calls Render directly; `lax` if Vercel proxies `/api` |
 | `CACHE_TTL_SECONDS` | `60` |
 | `JWT_EXPIRES_IN` | `1d` |
+
+### Avoiding `Invalid CSRF token` in production
+
+Browsers increasingly block **third-party cookies**. If the Vercel site calls `https://*.onrender.com/api` directly, auth/CSRF cookies may not stick.
+
+Recommended setup:
+
+1. Frontend `VITE_API_URL=/api`
+2. `frontend/vercel.json` rewrite `/api/*` → your Render API
+3. Backend `FRONTEND_URL=https://your-app.vercel.app`
+4. Prefer `COOKIE_SAMESITE=lax` when using the Vercel proxy (first-party cookies)
+
+If you must call Render directly from the browser, keep `COOKIE_SAMESITE=none` and `COOKIE_SECURE=true`.
 
 Do **not** set a fixed `PORT` in Render — Render injects `PORT` automatically. The Express app listens on `process.env.PORT` and binds `0.0.0.0`.
 

@@ -34,29 +34,30 @@ function createApp() {
 
   const { generateToken, doubleCsrfProtection } = doubleCsrf({
     getSecret: () => env.csrfSecret,
-    // Must stay stable across login/logout. Binding CSRF to the JWT cookie
-    // invalidates tokens after auth and breaks Watchlist POST/DELETE.
-    getSessionIdentifier: (req) => req.ip || 'anonymous',
-    cookieName: env.isProd ? '__Host-psifi.x-csrf-token' : 'psifi.x-csrf-token',
+    // Constant on purpose: req.ip changes behind Render/proxies and invalidates tokens.
+    // Security comes from the secret + per-request CSRF token/cookie pair.
+    getSessionIdentifier: () => 'stockpulse',
+    // Avoid __Host- prefix so cookies work with reverse proxies / flexible SameSite.
+    cookieName: 'sp.csrf',
     cookieOptions: {
-      sameSite: env.isProd ? 'none' : 'lax',
+      sameSite: env.cookieSameSite,
       secure: env.cookieSecure,
       httpOnly: true,
       path: '/',
     },
-    getCsrfTokenFromRequest: (req) => req.headers['x-csrf-token'],
+    getCsrfTokenFromRequest: (req) =>
+      req.headers['x-csrf-token'] || req.headers['X-CSRF-Token'],
   });
 
   app.get('/api/csrf-token', (req, res) => {
-    // validateOnReuse=false: rotate instead of 403 if an old cookie is stale
-    const token = generateToken(req, res, false, false);
+    // Always issue a usable token; rotate if a stale cookie is present.
+    const token = generateToken(req, res, true);
     res.json({ success: true, data: { csrfToken: token } });
   });
 
   // CSRF for state-changing API methods
   app.use('/api', (req, res, next) => {
     if (['GET', 'HEAD', 'OPTIONS'].includes(req.method)) return next();
-    // Health checks never mutate
     if (req.path === '/health') return next();
     return doubleCsrfProtection(req, res, next);
   });

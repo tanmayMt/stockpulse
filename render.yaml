@@ -31,3 +31,7 @@ services:
         value: 60
       - key: COOKIE_SECURE
         value: "true"
+      # Use "lax" if the Vercel app proxies /api to Render (recommended).
+      # Use "none" only when the browser calls the Render URL directly.
+      - key: COOKIE_SAMESITE
+        value: "none"

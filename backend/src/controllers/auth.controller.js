@@ -8,8 +8,17 @@ function setAuthCookie(res, token, rememberMe = false) {
   res.cookie('token', token, {
     httpOnly: true,
     secure: env.cookieSecure,
-    sameSite: env.isProd ? 'none' : 'lax',
+    sameSite: env.cookieSameSite,
     maxAge,
+    path: '/',
+  });
+}
+
+function clearAuthCookie(res) {
+  res.clearCookie('token', {
+    httpOnly: true,
+    secure: env.cookieSecure,
+    sameSite: env.cookieSameSite,
     path: '/',
   });
 }
@@ -32,12 +41,7 @@ const login = asyncHandler(async (req, res) => {
 });
 
 const logout = asyncHandler(async (req, res) => {
-  res.clearCookie('token', {
-    httpOnly: true,
-    secure: env.cookieSecure,
-    sameSite: env.isProd ? 'none' : 'lax',
-    path: '/',
-  });
+  clearAuthCookie(res);
   return success(res, { message: 'Logged out successfully.' });
 });
 
