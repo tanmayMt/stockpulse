@@ -1,6 +1,7 @@
 import { NavLink } from 'react-router-dom';
 import { useEffect, useState } from 'react';
 import MsIcon from './MsIcon';
+import Logo from './Logo';
 import { getUsEquitySession } from '../utils/marketSession';
 import { useWatchlist } from '../context/WatchlistContext';
 
@@ -127,19 +128,7 @@ function BrandHeader({ collapsed, onToggleCollapse, onClose, showClose }) {
   return (
     <div className="flex items-center justify-between border-b border-light-outline-variant px-lg py-lg dark:border-dark-outline-variant">
       <div className="flex min-w-0 items-center gap-md">
-        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded bg-light-primary font-headline text-title-md text-light-on-primary">
-          SP
-        </div>
-        {!collapsed ? (
-          <div className="min-w-0">
-            <div className="truncate font-title text-title-md leading-tight text-on-rail dark:text-dark-on-surface">
-              StockPulse
-            </div>
-            <div className="truncate font-body text-body-sm text-rail-muted dark:text-dark-on-surface-variant">
-              Market intelligence
-            </div>
-          </div>
-        ) : null}
+        <Logo size="md" showWordmark={!collapsed} />
       </div>
       <div className="flex shrink-0 items-center gap-xs">
         {onToggleCollapse ? (
@@ -184,11 +173,35 @@ export default function AppSidebar({
   }, []);
 
   const shell =
-    'flex h-full min-h-screen flex-col justify-between border-light-outline-variant bg-rail text-on-rail dark:border-dark-outline-variant dark:bg-dark-surface-container-lowest dark:text-dark-on-surface';
+    'flex h-full flex-col border-light-outline-variant bg-rail text-on-rail dark:border-dark-outline-variant dark:bg-dark-surface-container-lowest dark:text-dark-on-surface';
+
+  const railBody = (opts) => (
+    <div className="flex h-full min-h-0 w-full min-w-0 flex-col">
+      <div className="shrink-0">
+        <BrandHeader
+          collapsed={opts.collapsed}
+          onToggleCollapse={opts.onToggleCollapse}
+          onClose={opts.onClose}
+          showClose={opts.showClose}
+        />
+      </div>
+      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
+        <NavItems
+          collapsed={opts.collapsed}
+          onNavigate={opts.onNavigate}
+          badgeCount={items.length}
+        />
+        {!opts.collapsed && opts.showSession ? <SessionCard session={session} /> : null}
+      </div>
+      <div className="shrink-0">
+        <UserFooter user={user} onLogout={onLogout} collapsed={opts.collapsed} />
+      </div>
+    </div>
+  );
 
   return (
     <>
-      {/* Mobile overlay drawer — never participates in desktop flex flow */}
+      {/* Mobile overlay drawer — viewport-locked, independent of main scroll */}
       {open ? (
         <button
           type="button"
@@ -199,38 +212,34 @@ export default function AppSidebar({
       ) : null}
       <aside
         className={[
-          'fixed inset-y-0 left-0 z-40 w-[min(16rem,85vw)] border-r transition-transform duration-state-change lg:hidden',
+          'fixed inset-y-0 left-0 z-40 h-dvh w-[min(16rem,85vw)] overflow-hidden border-r transition-transform duration-state-change lg:hidden',
           shell,
           open ? 'translate-x-0' : '-translate-x-full',
         ].join(' ')}
       >
-        <div>
-          <BrandHeader collapsed={false} onClose={onClose} showClose />
-          <NavItems collapsed={false} onNavigate={onClose} badgeCount={items.length} />
-        </div>
-        <UserFooter user={user} onLogout={onLogout} collapsed={false} />
+        {railBody({
+          collapsed: false,
+          showClose: true,
+          onClose,
+          onNavigate: onClose,
+          showSession: false,
+        })}
       </aside>
 
-      {/* Desktop in-flow sidebar — reserves width, cannot overlap main */}
+      {/* Desktop sidebar — fixed viewport height; main column scrolls alone */}
       <aside
         className={[
-          'relative z-0 hidden shrink-0 border-r lg:flex',
+          'relative z-0 hidden h-dvh shrink-0 overflow-hidden border-r lg:flex',
           shell,
           collapsed ? 'w-[4.5rem]' : 'w-[16rem]',
         ].join(' ')}
       >
-        <div className="flex min-h-0 w-full min-w-0 flex-1 flex-col justify-between">
-          <div>
-            <BrandHeader
-              collapsed={collapsed}
-              onToggleCollapse={onToggleCollapse}
-              showClose={false}
-            />
-            <NavItems collapsed={collapsed} badgeCount={items.length} />
-            {!collapsed ? <SessionCard session={session} /> : null}
-          </div>
-          <UserFooter user={user} onLogout={onLogout} collapsed={collapsed} />
-        </div>
+        {railBody({
+          collapsed,
+          showClose: false,
+          onToggleCollapse,
+          showSession: true,
+        })}
       </aside>
     </>
   );

@@ -4,8 +4,17 @@ import MsIcon from '../components/MsIcon';
 import { useAuth } from '../context/AuthContext';
 import { getErrorMessage } from '../services/api';
 
-const inputClass =
-  'w-full rounded border border-light-outline-variant bg-light-surface py-sm pl-2xl pr-md font-body text-body-md text-light-on-surface placeholder:text-light-on-surface-variant focus:border-light-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:border-dark-outline-variant dark:bg-dark-surface dark:text-dark-on-surface';
+const fieldShell =
+  'relative flex h-[2.75rem] w-full min-w-0 items-center rounded border border-light-outline-variant bg-light-surface dark:border-dark-outline-variant dark:bg-dark-surface';
+
+const fieldIcon =
+  'pointer-events-none absolute left-[0.75rem] top-1/2 z-[1] -translate-y-1/2 text-[1.25rem] leading-none text-light-on-surface-variant dark:text-dark-on-surface-variant';
+
+const fieldInputBase =
+  'h-full w-full min-w-0 truncate rounded border-0 bg-transparent py-0 pl-[2.75rem] font-body text-body-md text-light-on-surface placeholder:text-light-on-surface-variant focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-light-primary dark:text-dark-on-surface dark:placeholder:text-dark-on-surface-variant';
+
+const fieldInput = `${fieldInputBase} pr-[0.75rem]`;
+const fieldInputWithToggle = `${fieldInputBase} pr-[2.75rem]`;
 
 export default function LoginPage() {
   const { login } = useAuth();
@@ -32,7 +41,7 @@ export default function LoginPage() {
   return (
     <section
       aria-labelledby="sign-in-heading"
-      className="flex flex-col gap-lg rounded-md border border-light-outline-variant bg-light-surface-container-lowest p-xl dark:border-dark-outline-variant dark:bg-dark-surface-container lg:p-2xl"
+      className="flex w-full min-w-0 flex-col gap-lg rounded-md border border-light-outline-variant bg-light-surface-container-lowest p-lg sm:p-xl dark:border-dark-outline-variant dark:bg-dark-surface-container lg:p-2xl"
     >
       <header className="flex flex-col gap-xs">
         <h2
@@ -55,19 +64,16 @@ export default function LoginPage() {
         </p>
       ) : null}
 
-      <form className="flex flex-col gap-md" onSubmit={onSubmit} noValidate>
-        <div className="flex flex-col gap-xs">
+      <form className="flex w-full min-w-0 flex-col gap-md" onSubmit={onSubmit} noValidate>
+        <div className="flex min-w-0 flex-col gap-xs">
           <label
             htmlFor="login-email"
             className="font-label text-label-lg text-light-on-surface dark:text-dark-on-surface"
           >
             Email address
           </label>
-          <div className="relative">
-            <MsIcon
-              name="mail"
-              className="pointer-events-none absolute left-md top-1/2 -translate-y-1/2 text-lg text-light-on-surface-variant dark:text-dark-on-surface-variant"
-            />
+          <div className={fieldShell}>
+            <MsIcon name="mail" className={fieldIcon} />
             <input
               id="login-email"
               name="email"
@@ -77,40 +83,38 @@ export default function LoginPage() {
               placeholder="name@company.com"
               value={form.email}
               onChange={(e) => setForm((f) => ({ ...f, email: e.target.value }))}
-              className={inputClass}
+              className={fieldInput}
             />
           </div>
         </div>
 
-        <div className="flex flex-col gap-xs">
+        <div className="flex min-w-0 flex-col gap-xs">
           <label
             htmlFor="login-password"
             className="font-label text-label-lg text-light-on-surface dark:text-dark-on-surface"
           >
             Password
           </label>
-          <div className="relative">
-            <MsIcon
-              name="lock"
-              className="pointer-events-none absolute left-md top-1/2 -translate-y-1/2 text-lg text-light-on-surface-variant dark:text-dark-on-surface-variant"
-            />
+          <div className={fieldShell}>
+            <MsIcon name="lock" className={fieldIcon} />
             <input
               id="login-password"
               name="password"
               type={showPassword ? 'text' : 'password'}
               autoComplete="current-password"
               required
+              placeholder="Enter your password"
               value={form.password}
               onChange={(e) => setForm((f) => ({ ...f, password: e.target.value }))}
-              className={`${inputClass} pr-2xl`}
+              className={fieldInputWithToggle}
             />
             <button
               type="button"
               aria-label={showPassword ? 'Hide password' : 'Show password'}
-              className="absolute right-xs top-1/2 inline-flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded text-light-on-surface-variant hover:text-light-on-surface dark:text-dark-on-surface-variant"
+              className="absolute right-[0.375rem] top-1/2 z-[1] inline-flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded text-light-on-surface-variant hover:text-light-on-surface dark:text-dark-on-surface-variant"
               onClick={() => setShowPassword((v) => !v)}
             >
-              <MsIcon name={showPassword ? 'visibility_off' : 'visibility'} className="text-lg" />
+              <MsIcon name={showPassword ? 'visibility_off' : 'visibility'} className="text-[1.25rem] leading-none" />
             </button>
           </div>
         </div>
@@ -128,7 +132,7 @@ export default function LoginPage() {
         <button
           type="submit"
           disabled={busy}
-          className="mt-xs inline-flex w-full items-center justify-center gap-sm rounded bg-light-primary px-lg py-md font-label text-label-lg text-light-on-primary transition-colors duration-state-change hover:bg-light-primary-container focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary disabled:opacity-55"
+          className="mt-xs inline-flex h-[2.75rem] w-full items-center justify-center gap-sm rounded bg-light-primary px-lg font-label text-label-lg text-light-on-primary transition-colors duration-state-change hover:bg-light-primary-container focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary disabled:opacity-55"
         >
           <span>{busy ? 'Signing in…' : 'Sign in'}</span>
           {!busy ? <MsIcon name="arrow_forward" className="text-base" /> : null}

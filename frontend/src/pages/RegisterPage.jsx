@@ -4,8 +4,18 @@ import MsIcon from '../components/MsIcon';
 import { useAuth } from '../context/AuthContext';
 import { getErrorMessage } from '../services/api';
 
-const inputClass =
-  'w-full rounded border border-light-outline-variant bg-light-surface py-sm pl-2xl pr-md font-body text-body-md text-light-on-surface placeholder:text-light-on-surface-variant focus:border-light-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:border-dark-outline-variant dark:bg-dark-surface dark:text-dark-on-surface';
+/** Shared auth field shell — fixed height + icon gutters so text never overlaps marks. */
+const fieldShell =
+  'relative flex h-[2.75rem] w-full min-w-0 items-center rounded border border-light-outline-variant bg-light-surface dark:border-dark-outline-variant dark:bg-dark-surface';
+
+const fieldIcon =
+  'pointer-events-none absolute left-[0.75rem] top-1/2 z-[1] -translate-y-1/2 text-[1.25rem] leading-none text-light-on-surface-variant dark:text-dark-on-surface-variant';
+
+const fieldInputBase =
+  'h-full w-full min-w-0 truncate rounded border-0 bg-transparent py-0 pl-[2.75rem] font-body text-body-md text-light-on-surface placeholder:text-light-on-surface-variant focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-light-primary dark:text-dark-on-surface dark:placeholder:text-dark-on-surface-variant';
+
+const fieldInput = `${fieldInputBase} pr-[0.75rem]`;
+const fieldInputWithToggle = `${fieldInputBase} pr-[2.75rem]`;
 
 function passwordScore(val) {
   let score = 0;
@@ -54,7 +64,7 @@ export default function RegisterPage() {
   return (
     <section
       aria-labelledby="create-account-heading"
-      className="flex flex-col gap-lg rounded-md border border-light-outline-variant bg-light-surface-container-lowest p-xl dark:border-dark-outline-variant dark:bg-dark-surface-container lg:p-2xl"
+      className="flex w-full min-w-0 flex-col gap-lg rounded-md border border-light-outline-variant bg-light-surface-container-lowest p-lg sm:p-xl dark:border-dark-outline-variant dark:bg-dark-surface-container lg:p-2xl"
     >
       <header className="flex flex-col gap-xs">
         <h2
@@ -77,42 +87,36 @@ export default function RegisterPage() {
         </p>
       ) : null}
 
-      <form className="flex flex-col gap-md" onSubmit={onSubmit} noValidate>
-        <div className="flex flex-col gap-xs">
+      <form className="flex w-full min-w-0 flex-col gap-md" onSubmit={onSubmit} noValidate>
+        <div className="flex min-w-0 flex-col gap-xs">
           <label htmlFor="fullName" className="font-label text-label-lg text-light-on-surface dark:text-dark-on-surface">
             Full name
           </label>
-          <div className="relative">
-            <MsIcon
-              name="person"
-              className="pointer-events-none absolute left-md top-1/2 -translate-y-1/2 text-lg text-light-on-surface-variant dark:text-dark-on-surface-variant"
-            />
+          <div className={fieldShell}>
+            <MsIcon name="person" className={fieldIcon} />
             <input
               id="fullName"
               name="fullName"
               type="text"
               autoComplete="name"
               required
-              placeholder="Tanmay Samanta"
+              placeholder="Enter your full name"
               value={form.fullName}
               onChange={(e) => setForm((f) => ({ ...f, fullName: e.target.value }))}
-              className={inputClass}
+              className={fieldInput}
             />
           </div>
         </div>
 
-        <div className="flex flex-col gap-xs">
+        <div className="flex min-w-0 flex-col gap-xs">
           <label
             htmlFor="emailAddress"
             className="font-label text-label-lg text-light-on-surface dark:text-dark-on-surface"
           >
             Email address
           </label>
-          <div className="relative">
-            <MsIcon
-              name="mail"
-              className="pointer-events-none absolute left-md top-1/2 -translate-y-1/2 text-lg text-light-on-surface-variant dark:text-dark-on-surface-variant"
-            />
+          <div className={fieldShell}>
+            <MsIcon name="mail" className={fieldIcon} />
             <input
               id="emailAddress"
               name="emailAddress"
@@ -122,28 +126,25 @@ export default function RegisterPage() {
               placeholder="name@company.com"
               value={form.email}
               onChange={(e) => setForm((f) => ({ ...f, email: e.target.value }))}
-              className={inputClass}
+              className={fieldInput}
             />
           </div>
         </div>
 
-        <div className="flex flex-col gap-xs">
-          <div className="flex items-center justify-between">
+        <div className="flex min-w-0 flex-col gap-xs">
+          <div className="flex items-center justify-between gap-sm">
             <label
               htmlFor="passwordInput"
               className="font-label text-label-lg text-light-on-surface dark:text-dark-on-surface"
             >
               Password
             </label>
-            <span className="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+            <span className="shrink-0 font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
               {STRENGTH_LABELS[score]}
             </span>
           </div>
-          <div className="relative">
-            <MsIcon
-              name="lock"
-              className="pointer-events-none absolute left-md top-1/2 -translate-y-1/2 text-lg text-light-on-surface-variant dark:text-dark-on-surface-variant"
-            />
+          <div className={fieldShell}>
+            <MsIcon name="lock" className={fieldIcon} />
             <input
               id="passwordInput"
               name="password"
@@ -151,17 +152,18 @@ export default function RegisterPage() {
               autoComplete="new-password"
               required
               minLength={8}
+              placeholder="Create a password"
               value={form.password}
               onChange={(e) => setForm((f) => ({ ...f, password: e.target.value }))}
-              className={`${inputClass} pr-2xl`}
+              className={fieldInputWithToggle}
             />
             <button
               type="button"
               aria-label={showPassword ? 'Hide password' : 'Show password'}
-              className="absolute right-xs top-1/2 inline-flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded text-light-on-surface-variant hover:text-light-on-surface dark:text-dark-on-surface-variant"
+              className="absolute right-[0.375rem] top-1/2 z-[1] inline-flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded text-light-on-surface-variant hover:text-light-on-surface dark:text-dark-on-surface-variant"
               onClick={() => setShowPassword((v) => !v)}
             >
-              <MsIcon name={showPassword ? 'visibility_off' : 'visibility'} className="text-lg" />
+              <MsIcon name={showPassword ? 'visibility_off' : 'visibility'} className="text-[1.25rem] leading-none" />
             </button>
           </div>
           <div className="grid grid-cols-4 gap-xs pt-xs" aria-hidden="true">
@@ -184,27 +186,25 @@ export default function RegisterPage() {
           </p>
         </div>
 
-        <div className="flex flex-col gap-xs">
+        <div className="flex min-w-0 flex-col gap-xs">
           <label
             htmlFor="confirmPasswordInput"
             className="font-label text-label-lg text-light-on-surface dark:text-dark-on-surface"
           >
             Confirm password
           </label>
-          <div className="relative">
-            <MsIcon
-              name="verified"
-              className="pointer-events-none absolute left-md top-1/2 -translate-y-1/2 text-lg text-light-on-surface-variant dark:text-dark-on-surface-variant"
-            />
+          <div className={fieldShell}>
+            <MsIcon name="verified" className={fieldIcon} />
             <input
               id="confirmPasswordInput"
               name="confirmPassword"
               type={showPassword ? 'text' : 'password'}
               autoComplete="new-password"
               required
+              placeholder="Confirm your password"
               value={form.confirmPassword}
               onChange={(e) => setForm((f) => ({ ...f, confirmPassword: e.target.value }))}
-              className={inputClass}
+              className={fieldInput}
             />
           </div>
         </div>
@@ -212,7 +212,7 @@ export default function RegisterPage() {
         <button
           type="submit"
           disabled={busy}
-          className="mt-xs inline-flex w-full items-center justify-center gap-sm rounded bg-light-primary px-lg py-md font-label text-label-lg text-light-on-primary transition-colors duration-state-change hover:bg-light-primary-container focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary disabled:opacity-55"
+          className="mt-xs inline-flex h-[2.75rem] w-full items-center justify-center gap-sm rounded bg-light-primary px-lg font-label text-label-lg text-light-on-primary transition-colors duration-state-change hover:bg-light-primary-container focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary disabled:opacity-55"
         >
           <span>{busy ? 'Creating account…' : 'Create account'}</span>
           {!busy ? <MsIcon name="arrow_forward" className="text-base" /> : null}

@@ -4,6 +4,7 @@ import MarketStatus from './MarketStatus';
 import ThemeToggle from './ThemeToggle';
 import UserDropdown from './UserDropdown';
 import MsIcon from './MsIcon';
+import Logo from './Logo';
 import { api } from '../services/api';
 
 export default function AppHeader({ user, onLogout, onOpenSidebar }) {
@@ -33,7 +34,7 @@ export default function AppHeader({ user, onLogout, onOpenSidebar }) {
   }, []);
 
   return (
-    <header className="sticky top-0 z-20 flex w-full min-w-0 flex-wrap items-center justify-between gap-md border-b border-light-outline-variant bg-light-surface-container-lowest px-md py-md sm:gap-lg sm:px-lg lg:px-xl xl:px-2xl dark:border-dark-outline-variant dark:bg-dark-surface-container-low">
+    <header className="z-20 flex w-full min-w-0 shrink-0 flex-wrap items-center justify-between gap-md border-b border-light-outline-variant bg-light-surface-container-lowest px-md py-md sm:gap-lg sm:px-lg lg:px-xl xl:px-2xl dark:border-dark-outline-variant dark:bg-dark-surface-container-low">
       <div className="flex min-w-0 flex-1 items-center gap-md sm:max-w-[42rem] lg:max-w-[48rem] xl:max-w-[56rem]">
         <button
           type="button"
@@ -43,6 +44,7 @@ export default function AppHeader({ user, onLogout, onOpenSidebar }) {
         >
           <MsIcon name="menu" />
         </button>
+        <Logo size="sm" to="/dashboard" className="lg:hidden" />
         <StockSearch className="min-w-0 flex-1" />
       </div>
 

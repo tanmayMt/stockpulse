@@ -27,7 +27,7 @@ export default function DashboardLayout() {
   };
 
   return (
-    <div className="flex min-h-screen w-full overflow-x-hidden bg-light-background text-light-on-background dark:bg-dark-background dark:text-dark-on-background">
+    <div className="flex h-dvh w-full overflow-hidden bg-light-background text-light-on-background dark:bg-dark-background dark:text-dark-on-background">
       <AppSidebar
         open={sidebarOpen}
         onClose={() => setSidebarOpen(false)}
@@ -36,9 +36,9 @@ export default function DashboardLayout() {
         user={user}
         onLogout={onLogout}
       />
-      <div className="relative z-0 flex min-w-0 flex-1 flex-col overflow-x-hidden">
+      <div className="relative z-0 flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
         <AppHeader user={user} onLogout={onLogout} onOpenSidebar={() => setSidebarOpen(true)} />
-        <main className="relative z-0 flex w-full min-w-0 flex-1 flex-col gap-lg px-md py-lg sm:gap-xl sm:px-lg sm:py-xl lg:px-xl xl:px-[2rem]">
+        <main className="relative z-0 flex w-full min-w-0 flex-1 flex-col gap-lg overflow-y-auto overscroll-contain px-md py-lg sm:gap-xl sm:px-lg sm:py-xl lg:px-xl xl:px-[2rem]">
           <Outlet />
         </main>
       </div>

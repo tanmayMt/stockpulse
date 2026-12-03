@@ -1,23 +1,12 @@
 import MsIcon from './MsIcon';
+import Logo from './Logo';
 
 /** Left marketing panel — exact StockPulse Stitch auth layout. */
 export default function AuthMarketPanel() {
   return (
     <aside className="flex min-h-0 flex-col justify-between gap-2xl border-b border-light-outline-variant bg-rail p-xl text-on-rail dark:border-dark-outline-variant dark:bg-dark-surface-container-lowest dark:text-dark-on-surface lg:min-h-screen lg:border-b-0 lg:border-r lg:p-2xl">
       <header className="flex items-center justify-between">
-        <div className="flex items-center gap-md">
-          <div className="flex h-10 w-10 items-center justify-center rounded bg-light-primary font-headline text-title-md text-light-on-primary">
-            SP
-          </div>
-          <div>
-            <div className="font-title text-title-md leading-tight text-on-rail dark:text-dark-on-surface">
-              StockPulse
-            </div>
-            <div className="font-body text-body-sm text-rail-muted dark:text-dark-on-surface-variant">
-              Market intelligence
-            </div>
-          </div>
-        </div>
+        <Logo size="lg" showWordmark />
         <span className="hidden items-center gap-xs rounded-full border border-light-outline-variant bg-rail-active px-md py-xs font-mono text-mono-sm text-on-positive-container sm:inline-flex dark:border-dark-outline-variant dark:bg-dark-surface-container dark:text-positive-container">
           <span className="h-2 w-2 rounded-full bg-on-positive-container dark:bg-positive-container" />
           LIVE FEED
