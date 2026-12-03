@@ -1,7 +1,24 @@
 import axios from 'axios';
 
-// Prefer same-origin `/api` (Vite proxy locally, Vercel rewrite in production)
-const API_URL = import.meta.env.VITE_API_URL || '/api';
+/**
+ * Prefer same-origin `/api` on Vercel/localhost so auth cookies work via rewrite/proxy.
+ * A full onrender.com VITE_API_URL breaks sessions (third-party cookies + CORS).
+ */
+function resolveApiUrl() {
+  const configured = import.meta.env.VITE_API_URL || '/api';
+  if (typeof window !== 'undefined') {
+    const host = window.location.hostname;
+    if (host.endsWith('.vercel.app') || host === 'localhost' || host === '127.0.0.1') {
+      return '/api';
+    }
+  }
+  if (typeof configured === 'string' && configured.includes('onrender.com')) {
+    return '/api';
+  }
+  return configured;
+}
+
+const API_URL = resolveApiUrl();
 const ACCESS_TOKEN_KEY = 'sp_access_token';
 
 export const api = axios.create({
