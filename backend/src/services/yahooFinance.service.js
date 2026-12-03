@@ -134,6 +134,76 @@ function mapQuote(q) {
   };
 }
 
+async function quoteFromChart(symbol) {
+  const period1 = new Date(Date.now() - 10 * 24 * 60 * 60 * 1000);
+  const chart = await yahooFinance.chart(symbol, { period1, interval: '1d' });
+  const points = (chart?.quotes || []).filter((p) => p && p.close != null);
+  if (!points.length) return null;
+  const last = points[points.length - 1];
+  const prev = points.length > 1 ? points[points.length - 2] : null;
+  const price = last.close;
+  const previousClose = prev?.close ?? null;
+  const change = previousClose != null ? price - previousClose : null;
+  const changePercent =
+    previousClose != null && previousClose !== 0 ? (change / previousClose) * 100 : null;
+  const meta = chart?.meta || {};
+
+  return {
+    symbol,
+    shortName: meta.shortName || meta.symbol || symbol,
+    longName: meta.longName || meta.shortName || symbol,
+    exchange: meta.exchangeName || meta.fullExchangeName || null,
+    currency: meta.currency || null,
+    marketState: meta.marketState || null,
+    price,
+    change,
+    changePercent,
+    previousClose,
+    open: last.open ?? null,
+    dayHigh: last.high ?? null,
+    dayLow: last.low ?? null,
+    fiftyTwoWeekHigh: meta.fiftyTwoWeekHigh ?? null,
+    fiftyTwoWeekLow: meta.fiftyTwoWeekLow ?? null,
+    volume: last.volume ?? null,
+    marketCap: meta.marketCap ?? null,
+    quoteTimestamp: toIsoTimestamp(last.date || meta.regularMarketTime),
+  };
+}
+
+async function fetchQuoteList(symbols) {
+  // 1) Batch quote
+  try {
+    const result = await yahooFinance.quote(symbols);
+    const list = Array.isArray(result) ? result : [result];
+    const mapped = list.map(mapQuote).filter((q) => q && q.price != null);
+    if (mapped.length) return mapped;
+  } catch (err) {
+    consoleLog('warn', 'Batch quote failed, trying per-symbol', { message: err.message });
+  }
+
+  // 2) Per-symbol quote, then chart fallback (helps on cloud IPs)
+  const collected = [];
+  for (const symbol of symbols) {
+    try {
+      const result = await yahooFinance.quote(symbol);
+      const mapped = mapQuote(Array.isArray(result) ? result[0] : result);
+      if (mapped?.price != null) {
+        collected.push(mapped);
+        continue;
+      }
+    } catch {
+      // fall through to chart
+    }
+    try {
+      const fromChart = await quoteFromChart(symbol);
+      if (fromChart?.price != null) collected.push(fromChart);
+    } catch (err) {
+      consoleLog('warn', `Quote/chart failed for ${symbol}`, { message: err.message });
+    }
+  }
+  return collected;
+}
+
 async function fetchQuotes(symbols) {
   const unique = [...new Set(symbols.filter(Boolean))];
   if (!unique.length) return [];
@@ -153,39 +223,17 @@ async function fetchQuotes(symbols) {
   try {
     const quotes = await cache.dedupe(cacheKey, async () =>
       withRetry(async () => {
-        const result = await yahooFinance.quote(unique, {
-          fields: [
-            'symbol',
-            'shortName',
-            'longName',
-            'currency',
-            'exchange',
-            'fullExchangeName',
-            'marketState',
-            'regularMarketPrice',
-            'regularMarketChange',
-            'regularMarketChangePercent',
-            'regularMarketPreviousClose',
-            'regularMarketOpen',
-            'regularMarketDayHigh',
-            'regularMarketDayLow',
-            'fiftyTwoWeekHigh',
-            'fiftyTwoWeekLow',
-            'regularMarketVolume',
-            'marketCap',
-            'regularMarketTime',
-            'postMarketPrice',
-            'preMarketPrice',
-          ],
-        });
-        const list = Array.isArray(result) ? result : [result];
-        return list.map(mapQuote).filter(Boolean);
+        const list = await fetchQuoteList(unique);
+        if (!list.length) {
+          throw new Error('Yahoo Finance returned no usable quotes');
+        }
+        return list;
       })
     );
 
     lastSuccessfulFetchAt = new Date().toISOString();
     cache.set(cacheKey, quotes, env.CACHE_TTL_SECONDS);
-    await logEvent('YAHOO_QUOTE', 'SUCCESS', `Fetched quotes for ${unique.length} symbol(s)`);
+    await logEvent('YAHOO_QUOTE', 'SUCCESS', `Fetched quotes for ${quotes.length}/${unique.length} symbol(s)`);
 
     return {
       quotes,
@@ -405,21 +453,21 @@ async function getMarketOverview() {
   const quoteResult = await fetchQuotes(symbols);
   const bySymbol = Object.fromEntries(quoteResult.quotes.map((q) => [q.symbol, q]));
 
-  const indices = [];
-  for (const idx of INDEX_SYMBOLS) {
-    const q = bySymbol[idx.symbol];
-    let sparkline = [];
-    try {
+  // Sparklines in parallel so one slow index doesn't block the whole dashboard
+  const sparkResults = await Promise.allSettled(
+    INDEX_SYMBOLS.map(async (idx) => {
       const hist = await getHistorical(idx.symbol, '1mo');
-      sparkline = (hist.points || []).slice(-20).map((p) => ({
+      return (hist.points || []).slice(-20).map((p) => ({
         t: p.timestamp,
         v: p.close,
       }));
-    } catch {
-      sparkline = [];
-    }
+    })
+  );
 
-    indices.push({
+  const indices = INDEX_SYMBOLS.map((idx, i) => {
+    const q = bySymbol[idx.symbol];
+    const sparkline = sparkResults[i].status === 'fulfilled' ? sparkResults[i].value : [];
+    return {
       symbol: idx.symbol,
       name: idx.name,
       market: idx.market,
@@ -430,8 +478,8 @@ async function getMarketOverview() {
       quoteTimestamp: q?.quoteTimestamp ?? null,
       sparkline,
       available: q?.price != null,
-    });
-  }
+    };
+  });
 
   return {
     indices,

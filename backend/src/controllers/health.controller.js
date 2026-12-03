@@ -11,9 +11,20 @@ const health = asyncHandler(async (req, res) => {
     database = 'error';
   }
 
+  let yahooStatus = 'skipped';
+  if (String(req.query.probe || '') === '1') {
+    try {
+      const result = await yahoo.fetchQuotes(['AAPL']);
+      yahooStatus = result.quotes?.[0]?.price != null ? 'ok' : 'empty';
+    } catch (err) {
+      yahooStatus = `error:${err.message}`;
+    }
+  }
+
   return success(res, {
     status: database === 'ok' ? 'healthy' : 'degraded',
     database,
+    yahoo: yahooStatus,
     lastSuccessfulMarketFetchAt: yahoo.getLastSuccessfulFetchAt(),
     timestamp: new Date().toISOString(),
     disclaimer: yahoo.DISCLAIMER,
