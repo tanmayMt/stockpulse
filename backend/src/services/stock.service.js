@@ -150,21 +150,40 @@ async function listStocks({ page = 1, limit = 12, market, sort = 'name', order =
     };
   }
 
+  // Prisma can order by persisted columns; marketCap lives only on the Yahoo quote map
   const orderByMap = {
     name: { companyName: order === 'desc' ? 'desc' : 'asc' },
+    symbol: { symbol: order === 'desc' ? 'desc' : 'asc' },
     price: { latestPrice: order === 'desc' ? 'desc' : 'asc' },
     change: { percentageChange: order === 'desc' ? 'desc' : 'asc' },
+    changePercent: { percentageChange: order === 'desc' ? 'desc' : 'asc' },
   };
 
-  const [total, rows] = await Promise.all([
-    prisma.stock.count({ where }),
-    prisma.stock.findMany({
+  const total = await prisma.stock.count({ where });
+  const pageNum = Math.max(Number(page) || 1, 1);
+  let rows;
+
+  if (sort === 'marketCap') {
+    // marketCap is not a DB column — sort the filtered set in memory, then page
+    const allRows = await prisma.stock.findMany({ where });
+    const dir = order === 'desc' ? -1 : 1;
+    allRows.sort((a, b) => {
+      const aCap = marketCapBySymbol[a.symbol];
+      const bCap = marketCapBySymbol[b.symbol];
+      if (aCap == null && bCap == null) return 0;
+      if (aCap == null) return 1;
+      if (bCap == null) return -1;
+      return (aCap - bCap) * dir;
+    });
+    rows = allRows.slice(skip, skip + take);
+  } else {
+    rows = await prisma.stock.findMany({
       where,
       skip,
       take,
       orderBy: orderByMap[sort] || orderByMap.name,
-    }),
-  ]);
+    });
+  }
 
   return {
     stocks: rows.map((s) => ({
@@ -182,7 +201,7 @@ async function listStocks({ page = 1, limit = 12, market, sort = 'name', order =
       lastFetchedAt: s.lastFetchedAt,
     })),
     pagination: {
-      page: Math.max(Number(page) || 1, 1),
+      page: pageNum,
       limit: take,
       total,
       totalPages: Math.ceil(total / take) || 1,
