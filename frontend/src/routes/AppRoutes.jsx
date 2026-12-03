@@ -1,3 +1,8 @@
+/**
+ * Top-level routes.
+ * AuthLayout redirects authenticated users away from login/register.
+ * DashboardLayout requires auth (see layouts) and hosts the app shell.
+ */
 import { Navigate, Route, Routes } from 'react-router-dom';
 import AuthLayout from '../layouts/AuthLayout';
 import DashboardLayout from '../layouts/DashboardLayout';

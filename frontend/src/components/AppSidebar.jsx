@@ -1,3 +1,7 @@
+/**
+ * Dual sidebar: fixed mobile drawer + desktop in-flow rail (`h-dvh`).
+ * Brand/nav/session scroll in the middle; user footer stays pinned.
+ */
 import { NavLink } from 'react-router-dom';
 import { useEffect, useState } from 'react';
 import MsIcon from './MsIcon';

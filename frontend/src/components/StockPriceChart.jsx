@@ -1,3 +1,8 @@
+/**
+ * Historical price chart (Recharts).
+ * Range IDs match backend RANGE_CONFIG / history query validation.
+ * Candle mode approximates OHLC within each Bar slot (not a full financial charting lib).
+ */
 import { useMemo, useState } from 'react';
 import {
   Area,
@@ -22,6 +27,7 @@ const RANGES = [
   { id: '5y', label: '5Y' },
 ];
 
+/** Custom Recharts shape: wick = high–low, body = open–close within the bar geometry. */
 function CandleShape(props) {
   const { x, y, width, height, payload } = props;
   if (payload?.open == null || payload?.close == null || payload?.high == null || payload?.low == null) {

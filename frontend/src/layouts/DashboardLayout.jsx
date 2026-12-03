@@ -1,3 +1,7 @@
+/**
+ * Authenticated app shell.
+ * Viewport-locked (`h-dvh`): sidebar stays fixed; only `<main>` scrolls.
+ */
 import { Outlet, Navigate, useNavigate } from 'react-router-dom';
 import { useState } from 'react';
 import { useAuth } from '../context/AuthContext';

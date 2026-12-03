@@ -1,7 +1,18 @@
+/**
+ * Stock domain service — bridges Yahoo live quotes with Prisma persistence.
+ *
+ * Flow:
+ * 1) Fetch quotes via yahooFinance.service (cached)
+ * 2) Upsert Stock rows so explore/watchlist can query PostgreSQL
+ * 3) Optionally sample OHLC into StockPriceHistory for durability / debugging
+ *
+ * Gainers/losers are ranked only within POPULAR_SYMBOLS (not the whole market).
+ */
 const { prisma } = require('../config/db');
 const yahoo = require('./yahooFinance.service');
 const { AppError } = require('../utils/AppError');
 
+/** Seeded explore/dashboard universe (NSE `.NS` + major US tickers). */
 const POPULAR_SYMBOLS = [
   'RELIANCE.NS',
   'TCS.NS',
@@ -17,11 +28,13 @@ const POPULAR_SYMBOLS = [
   'TSLA',
 ];
 
+/** Prisma Decimal → JSON-safe number for API responses. */
 function decimalToNumber(v) {
   if (v == null) return null;
   return Number(v);
 }
 
+/** Guardrail against invalid Yahoo timestamps before writing DateTime columns. */
 function toPrismaDate(value) {
   if (value == null || value === '') return null;
   const date = value instanceof Date ? value : new Date(value);
@@ -31,6 +44,7 @@ function toPrismaDate(value) {
   return date;
 }
 
+/** Persist latest quote fields; market inferred from Yahoo symbol suffix. */
 async function upsertStockFromQuote(quote) {
   if (!quote?.symbol) return null;
 
@@ -236,7 +250,7 @@ async function getStockHistory(symbol, range = '1mo') {
 
   const history = await yahoo.getHistorical(upper, range);
 
-  // Persist a sample of history when we have a stock row
+  // Best-effort persistence of the last ~30 bars (unique on stockId+timestamp+interval)
   const stock = await prisma.stock.findUnique({ where: { symbol: upper } });
   if (stock && history.points?.length) {
     const interval = history.interval || '1d';
@@ -279,7 +293,7 @@ async function getStockHistory(symbol, range = '1mo') {
 }
 
 async function getGainersLosers(type = 'gainers', limit = 5) {
-  // Scope: only successfully retrieved stocks from our seeded universe
+  // Scope: ranked by changePercent within POPULAR_SYMBOLS only — not full-exchange movers
   const quoteResult = await yahoo.fetchQuotes(POPULAR_SYMBOLS);
   await Promise.all(quoteResult.quotes.map((q) => upsertStockFromQuote(q)));
 

@@ -1,3 +1,4 @@
+/** Process entrypoint — connect Prisma, then listen on PORT (0.0.0.0 for PaaS). */
 const { createApp } = require('./app');
 const { env } = require('./config/env');
 const { prisma } = require('./config/db');

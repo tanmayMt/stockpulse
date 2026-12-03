@@ -2,8 +2,15 @@
  * Centralized Yahoo Finance integration (yahoo-finance2).
  * All market data requests from the app must go through this service.
  *
- * yahoo-finance2 is an unofficial third-party library. Data may be delayed,
- * incomplete, or unavailable. Do not claim real-time quotes unless verified.
+ * Capabilities used: quote, chart, historical, search, quoteSummary.
+ * Caching: in-memory TTL (CACHE_TTL_SECONDS) + stale fallback when Yahoo fails.
+ * Resilience: exponential backoff retries for 429 / timeouts / 5xx; request dedupe.
+ *
+ * Price math:
+ * - Prefer Yahoo’s regularMarketChange / ChangePercent when present
+ * - Chart fallback derives change from last two daily closes
+ *
+ * yahoo-finance2 is unofficial. Do not claim real-time quotes unless verified.
  */
 const yahooClient = require('./yahooClient');
 const { env } = require('../config/env');
@@ -22,6 +29,7 @@ function resetYahooFinanceClient() {
   yahooFinance = yahooClient.yahooFinance;
 }
 
+/** Dashboard benchmark indices (Yahoo ticker symbols). */
 const INDEX_SYMBOLS = [
   { symbol: '^NSEI', name: 'NIFTY 50', market: 'IN' },
   { symbol: '^BSESN', name: 'SENSEX', market: 'IN' },
@@ -30,6 +38,10 @@ const INDEX_SYMBOLS = [
   { symbol: '^IXIC', name: 'NASDAQ Composite', market: 'US' },
 ];
 
+/**
+ * History window → Yahoo interval mapping.
+ * Short ranges use chart() for denser intraday bars; longer ranges use historical().
+ */
 const RANGE_CONFIG = {
   '1d': { period1Days: 1, interval: '5m', chartInterval: '5m' },
   '1w': { period1Days: 7, interval: '1d', chartInterval: '30m' },
@@ -49,6 +61,7 @@ function sleep(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
+/** Retry transient Yahoo / network failures with exponential backoff + jitter. */
 async function withRetry(fn, { retries = 2, baseDelayMs = 400 } = {}) {
   let lastError;
   for (let attempt = 0; attempt <= retries; attempt += 1) {
@@ -101,8 +114,10 @@ function toIsoTimestamp(value) {
   return date.toISOString();
 }
 
+/** Normalize yahoo-finance2 quote objects into the StockPulse quote DTO. */
 function mapQuote(q) {
   if (!q) return null;
+  // Prefer regular session; fall back to post/pre when regular is missing (after-hours)
   const price = q.regularMarketPrice ?? q.postMarketPrice ?? q.preMarketPrice ?? null;
   const change = q.regularMarketChange ?? null;
   const changePercent = q.regularMarketChangePercent ?? null;
@@ -134,6 +149,10 @@ function mapQuote(q) {
   };
 }
 
+/**
+ * Fallback quote builder when quote() is empty/blocked.
+ * Derives last price and day change from the last two daily chart closes.
+ */
 async function quoteFromChart(symbol) {
   const period1 = new Date(Date.now() - 10 * 24 * 60 * 60 * 1000);
   const chart = await yahooFinance.chart(symbol, { period1, interval: '1d' });
@@ -170,6 +189,10 @@ async function quoteFromChart(symbol) {
   };
 }
 
+/**
+ * Fetch strategy: batch quote → per-symbol quote → chart fallback.
+ * Cloud IPs often fail the batch path while single-symbol still works.
+ */
 async function fetchQuoteList(symbols) {
   // 1) Batch quote
   try {
@@ -204,6 +227,10 @@ async function fetchQuoteList(symbols) {
   return collected;
 }
 
+/**
+ * Public quote entry point with TTL cache and stale-on-error semantics.
+ * Concurrent identical requests share one in-flight Yahoo call via cache.dedupe.
+ */
 async function fetchQuotes(symbols) {
   const unique = [...new Set(symbols.filter(Boolean))];
   if (!unique.length) return [];
@@ -246,6 +273,7 @@ async function fetchQuotes(symbols) {
     consoleLog('warn', 'Yahoo quote failed', { message: err.message });
     await logEvent('YAHOO_QUOTE', 'ERROR', err.message);
 
+    // Prefer last-known quotes over a hard 503 so the UI can stay informative
     const stale = cache.getStale(cacheKey);
     if (stale) {
       return {
@@ -311,6 +339,10 @@ async function searchSymbols(query) {
   }
 }
 
+/**
+ * OHLC history for charts. Short ranges prefer chart(); longer ranges use historical().
+ * Returned `points` power StockPriceChart; a sample may also be persisted by stock.service.
+ */
 async function getHistorical(symbol, range = '1mo') {
   const cfg = RANGE_CONFIG[range] || RANGE_CONFIG['1mo'];
   const cacheKey = `history:${symbol}:${range}`;
@@ -448,6 +480,7 @@ async function getQuoteSummary(symbol) {
   }
 }
 
+/** Dashboard payload: index quotes + last ~20 closes as sparkline points. */
 async function getMarketOverview() {
   const symbols = INDEX_SYMBOLS.map((i) => i.symbol);
   const quoteResult = await fetchQuotes(symbols);

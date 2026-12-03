@@ -1,8 +1,15 @@
+/**
+ * Per-user watchlist — join table between User and Stock (see Prisma Watchlist).
+ *
+ * Authorization: every method takes userId from the authenticated JWT (`req.user.id`).
+ * Quotes are refreshed on list so prices stay current within the Yahoo cache TTL.
+ */
 const { prisma } = require('../config/db');
 const yahoo = require('./yahooFinance.service');
 const { upsertStockFromQuote, decimalToNumber } = require('./stock.service');
 const { AppError } = require('../utils/AppError');
 
+/** Resolve symbol to a Stock row, creating it from a live Yahoo quote if needed. */
 async function ensureStock(symbol) {
   const upper = symbol.toUpperCase();
   let stock = await prisma.stock.findUnique({ where: { symbol: upper } });
@@ -44,6 +51,7 @@ async function getWatchlist(userId) {
     }
   }
 
+  // Re-read after upsert so response prices match the latest DB snapshot
   const refreshed = await prisma.watchlist.findMany({
     where: { userId },
     include: { stock: true },
@@ -72,6 +80,7 @@ async function getWatchlist(userId) {
 async function addToWatchlist(userId, symbol) {
   const stock = await ensureStock(String(symbol || '').trim().toUpperCase());
 
+  // Enforced also by @@unique([userId, stockId]) at the DB layer
   const existing = await prisma.watchlist.findUnique({
     where: { userId_stockId: { userId, stockId: stock.id } },
   });
@@ -110,6 +119,7 @@ async function removeFromWatchlist(userId, symbol) {
   return { symbol: upper, removed: true };
 }
 
+/** Lightweight symbol set used to stamp `inWatchlist` on explore/detail payloads. */
 async function getWatchlistSymbols(userId) {
   const entries = await prisma.watchlist.findMany({
     where: { userId },

@@ -1,11 +1,26 @@
+/**
+ * Authentication domain service.
+ *
+ * Libraries:
+ * - bcrypt — one-way password hashing (cost factor SALT_ROUNDS)
+ * - jsonwebtoken — signed JWT access tokens (HS256 via JWT_SECRET)
+ * - Prisma — User persistence in PostgreSQL (Neon)
+ *
+ * Security notes:
+ * - passwordHash is never returned to clients (sanitizeUser)
+ * - Login uses the same error for unknown email and bad password (enumeration resistance)
+ * - Tokens carry `sub` (user id) + email; expiry comes from JWT_EXPIRES_IN
+ */
 const bcrypt = require('bcrypt');
 const jwt = require('jsonwebtoken');
 const { prisma } = require('../config/db');
 const { env } = require('../config/env');
 const { AppError } = require('../utils/AppError');
 
+/** bcrypt work factor — higher = slower hashes (better against brute force). */
 const SALT_ROUNDS = 12;
 
+/** Strip secrets before any API response. */
 function sanitizeUser(user) {
   return {
     id: user.id,
@@ -22,6 +37,7 @@ async function register({ fullName, email, password }) {
     throw new AppError('An account with this email already exists.', 409, 'EMAIL_EXISTS');
   }
 
+  // Store only the hash — plaintext password never leaves this call stack
   const passwordHash = await bcrypt.hash(password, SALT_ROUNDS);
   const user = await prisma.user.create({
     data: {
@@ -45,6 +61,7 @@ async function login({ email, password }) {
     throw new AppError('Invalid email or password.', 401, 'INVALID_CREDENTIALS');
   }
 
+  // Stateless session: client presents this JWT on later requests (cookie and/or Bearer)
   const token = jwt.sign({ sub: user.id, email: user.email }, env.JWT_SECRET, {
     expiresIn: env.JWT_EXPIRES_IN,
   });
@@ -58,6 +75,7 @@ async function getUserById(id) {
   return sanitizeUser(user);
 }
 
+/** Verify signature + expiry; map crypto failures to a client-safe 401. */
 function verifyToken(token) {
   try {
     return jwt.verify(token, env.JWT_SECRET);

@@ -1,3 +1,4 @@
+/** Shared PrismaClient singleton for PostgreSQL access. */
 const { PrismaClient } = require('@prisma/client');
 
 const prisma = new PrismaClient({

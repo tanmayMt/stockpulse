@@ -1,3 +1,4 @@
+/** Authenticated watchlist CRUD — responses include Yahoo freshness meta when listing. */
 import { api } from './api';
 
 export const watchlistService = {

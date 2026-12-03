@@ -1,4 +1,7 @@
-/** US equities regular session helpers (America/New_York). */
+/**
+ * Client-only US equities session label for the sidebar.
+ * Uses America/New_York wall time — does not account for exchange holidays.
+ */
 
 function nyParts(date = new Date()) {
   const fmt = new Intl.DateTimeFormat('en-US', {
@@ -28,6 +31,7 @@ function isWeekend(weekday) {
   return weekday === 'Sat' || weekday === 'Sun';
 }
 
+/** Regular session: 09:30–16:00 ET weekdays. */
 export function getUsEquitySession(now = new Date()) {
   const p = nyParts(now);
   if (isWeekend(p.weekday)) {

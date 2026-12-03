@@ -1,3 +1,7 @@
+/**
+ * Login/register shell — redirects authenticated users to the dashboard.
+ * Split layout: marketing rail (AuthMarketPanel) + form column.
+ */
 import { Outlet, Navigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import LoadingSkeleton from '../components/LoadingSkeleton';

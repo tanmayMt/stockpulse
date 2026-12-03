@@ -1,3 +1,8 @@
+/**
+ * express-rate-limit policies.
+ * authLimiter — brute-force protection on /auth/login|register
+ * apiLimiter — global throttle; skips health/CSRF bootstrap so dashboards stay responsive
+ */
 const rateLimit = require('express-rate-limit');
 const { env } = require('../config/env');
 

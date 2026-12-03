@@ -1,3 +1,4 @@
+/** Sign-in form — rememberMe extends the auth cookie maxAge on the server. */
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import MsIcon from '../components/MsIcon';

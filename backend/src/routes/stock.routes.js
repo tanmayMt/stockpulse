@@ -1,3 +1,7 @@
+/**
+ * /api/stocks — market data endpoints (JWT required).
+ * Static paths (`/`, `/search`) must be registered before `/:symbol`.
+ */
 const express = require('express');
 const stockController = require('../controllers/stock.controller');
 const { authenticate } = require('../middleware/auth');

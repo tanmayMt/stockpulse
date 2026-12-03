@@ -1,3 +1,4 @@
+/** Query/body schemas for stock explore, search, history, and watchlist add. */
 const { z } = require('zod');
 
 const listStocksSchema = z.object({

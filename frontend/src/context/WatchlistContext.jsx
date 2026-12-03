@@ -1,3 +1,7 @@
+/**
+ * Client-side watchlist cache shared by sidebar badge, explore stars, and detail toggles.
+ * Mutations hit the API then refresh so UI stays consistent with the server.
+ */
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { watchlistService } from '../services/watchlistService';
 import { getErrorMessage } from '../services/api';
@@ -36,6 +40,7 @@ export function WatchlistProvider({ children }) {
     refresh();
   }, [refresh]);
 
+  // O(1) membership checks for WatchlistButton / table stars
   const symbols = useMemo(
     () => new Set(items.map((i) => String(i.symbol || '').toUpperCase())),
     [items]

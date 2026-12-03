@@ -1,3 +1,6 @@
+/**
+ * Stock HTTP layer — attaches per-user `inWatchlist` flags when authenticated.
+ */
 const stockService = require('../services/stock.service');
 const yahoo = require('../services/yahooFinance.service');
 const watchlistService = require('../services/watchlist.service');

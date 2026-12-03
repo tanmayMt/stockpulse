@@ -1,3 +1,7 @@
+/**
+ * Global auth state for the SPA.
+ * Bootstraps CSRF, restores session via GET /auth/me, and syncs Bearer token storage.
+ */
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { authService } from '../services/authService';
 import {
@@ -32,6 +36,7 @@ export function AuthProvider({ children }) {
 
   const login = async (payload) => {
     const res = await authService.login(payload);
+    // Dual delivery: cookie set by server + Bearer for cookie-blocked browsers
     if (res.data.accessToken) setAccessToken(res.data.accessToken);
     await ensureCsrfToken(true);
     setUser(res.data.user);

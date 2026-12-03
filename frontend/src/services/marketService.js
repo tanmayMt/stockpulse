@@ -1,3 +1,4 @@
+/** Dashboard market overview and scoped gainers/losers endpoints. */
 import { api } from './api';
 
 export const marketService = {

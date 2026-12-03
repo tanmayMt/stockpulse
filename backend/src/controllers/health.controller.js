@@ -1,3 +1,7 @@
+/**
+ * Liveness/readiness style health check.
+ * Optional `?probe=1` hits Yahoo once (expensive) for ops diagnostics.
+ */
 const { prisma } = require('../config/db');
 const yahoo = require('../services/yahooFinance.service');
 const { success } = require('../utils/response');

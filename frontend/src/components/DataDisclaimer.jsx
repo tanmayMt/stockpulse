@@ -1,3 +1,7 @@
+/**
+ * Yahoo Finance data disclosure — delayed quotes / stale-cache warnings.
+ * Surfaces quoteTimestamp (exchange time) vs retrievedAt (app fetch time).
+ */
 export default function DataDisclaimer({ stale, warning, retrievedAt, quoteTimestamp }) {
   return (
     <div className="rounded-md border border-light-outline-variant bg-light-surface-container-lowest px-md py-sm font-body text-body-sm leading-relaxed text-light-on-surface-variant dark:border-dark-outline-variant dark:bg-dark-surface-container dark:text-dark-on-surface-variant">

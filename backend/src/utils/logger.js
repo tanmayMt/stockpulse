@@ -1,3 +1,7 @@
+/**
+ * Lightweight logging helpers.
+ * ApplicationLog rows are for ops visibility — never write passwords/tokens.
+ */
 const { prisma } = require('../config/db');
 
 async function logEvent(eventType, status, message) {

@@ -1,3 +1,4 @@
+/** Stock explore / detail / history API helpers. Symbols are URI-encoded for tickers like RELIANCE.NS. */
 import { api } from './api';
 
 export const stockService = {

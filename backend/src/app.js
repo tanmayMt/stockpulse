@@ -1,3 +1,15 @@
+/**
+ * Express application factory — security middleware stack + API mount.
+ *
+ * Third-party middleware:
+ * - helmet — baseline HTTP security headers
+ * - cors — allow FRONTEND_URL with credentials (cookies)
+ * - cookie-parser — read HttpOnly auth cookie
+ * - express-rate-limit — global API throttle (see rateLimit.js)
+ *
+ * CSRF: state-changing /api methods require X-CSRF-Token (except health).
+ * Auth routes additionally use authLimiter.
+ */
 const express = require('express');
 const cors = require('cors');
 const helmet = require('helmet');
@@ -11,6 +23,7 @@ const routes = require('./routes');
 function createApp() {
   const app = express();
 
+  // Required on Render / reverse proxies so rate-limit & secure cookies see real client IP/proto
   app.set('trust proxy', 1);
 
   app.use(
@@ -32,6 +45,7 @@ function createApp() {
   app.use(cookieParser());
   app.use(apiLimiter);
 
+  // Bootstrap endpoint — SPA fetches a signed CSRF token before mutating requests
   app.get('/api/csrf-token', (req, res) => {
     const csrfToken = createCsrfToken();
     res.json({ success: true, data: { csrfToken } });

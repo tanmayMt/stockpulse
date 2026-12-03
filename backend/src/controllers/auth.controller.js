@@ -1,3 +1,9 @@
+/**
+ * Auth HTTP handlers — cookie + Bearer dual delivery for SPA hosting.
+ *
+ * cookie-parser + express-rate-limit protect login/register (see auth.routes).
+ * After register we immediately issue a JWT so the user lands authenticated.
+ */
 const authService = require('../services/auth.service');
 const { env } = require('../config/env');
 const { success } = require('../utils/response');
@@ -5,13 +11,13 @@ const { asyncHandler } = require('../utils/asyncHandler');
 
 function authCookieOptions(maxAge) {
   const options = {
-    httpOnly: true,
-    secure: env.cookieSecure,
-    sameSite: env.cookieSameSite,
+    httpOnly: true, // not readable by document.cookie / XSS
+    secure: env.cookieSecure, // HTTPS-only in production
+    sameSite: env.cookieSameSite, // lax (proxied) or none (true cross-site)
     path: '/',
   };
   if (maxAge != null) options.maxAge = maxAge;
-  // CHIPS: helps Chrome accept cross-site auth cookies when SameSite=None
+  // CHIPS Partitioned cookies help Chrome accept cross-site cookies when SameSite=None
   if (env.cookieSameSite === 'none' && env.cookieSecure) {
     options.partitioned = true;
   }
@@ -19,6 +25,7 @@ function authCookieOptions(maxAge) {
 }
 
 function setAuthCookie(res, token, rememberMe = false) {
+  // rememberMe extends cookie lifetime; JWT exp still comes from JWT_EXPIRES_IN at issue time
   const maxAge = rememberMe ? 30 * 24 * 60 * 60 * 1000 : 24 * 60 * 60 * 1000;
   res.cookie('token', token, authCookieOptions(maxAge));
 }
@@ -45,6 +52,7 @@ const login = asyncHandler(async (req, res) => {
 });
 
 const logout = asyncHandler(async (req, res) => {
+  // Stateless JWT: clearing the cookie (and client Bearer storage) ends the session
   clearAuthCookie(res);
   return success(res, { message: 'Logged out successfully.' });
 });

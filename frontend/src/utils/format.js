@@ -1,3 +1,5 @@
+/** Display helpers for prices, percents, and market timestamps (Intl-based). */
+
 export function formatPrice(value, currency = 'USD') {
   if (value == null || Number.isNaN(Number(value))) return '—';
   try {
@@ -50,6 +52,7 @@ export function formatDateTime(value) {
   return d.toLocaleString();
 }
 
+/** Maps numeric change → UI tone token used by PriceChange / ChangeBadge. */
 export function changeTone(value) {
   if (value == null || Number.isNaN(Number(value)) || Number(value) === 0) return 'flat';
   return Number(value) > 0 ? 'up' : 'down';

@@ -1,3 +1,8 @@
+/**
+ * Central Express error handler.
+ * Maps Zod validation, CSRF failures, and AppError into a consistent JSON envelope.
+ * Unexpected errors hide internals in production (`isOperational` / 5xx).
+ */
 const { ZodError } = require('zod');
 const { AppError } = require('../utils/AppError');
 const { env } = require('../config/env');

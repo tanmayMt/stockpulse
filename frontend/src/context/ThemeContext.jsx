@@ -1,3 +1,7 @@
+/**
+ * Light/dark theme via a `dark` class on <html> (Tailwind @custom-variant).
+ * Default is light; preference persists in localStorage (`sp-theme`).
+ */
 import { createContext, useContext, useEffect, useMemo, useState } from 'react';
 
 const ThemeContext = createContext(null);
@@ -5,7 +9,7 @@ const ThemeContext = createContext(null);
 function getInitialTheme() {
   const saved = localStorage.getItem('sp-theme');
   if (saved === 'light' || saved === 'dark') return saved;
-  return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  return 'light';
 }
 
 export function ThemeProvider({ children }) {

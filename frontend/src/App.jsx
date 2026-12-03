@@ -1,3 +1,7 @@
+/**
+ * Provider tree — Theme → Toast → Auth → Watchlist → routes.
+ * Watchlist depends on Auth, so AuthProvider must wrap WatchlistProvider.
+ */
 import { BrowserRouter } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 import { ThemeProvider } from './context/ThemeContext';

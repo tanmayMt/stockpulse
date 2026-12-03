@@ -1,3 +1,6 @@
+/**
+ * /api/auth — register/login are rate-limited; logout/me require a valid JWT.
+ */
 const express = require('express');
 const authController = require('../controllers/auth.controller');
 const { validate } = require('../middleware/validate');

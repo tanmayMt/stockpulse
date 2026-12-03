@@ -1,3 +1,4 @@
+/** /api/market — authenticated dashboard market endpoints. */
 const express = require('express');
 const marketController = require('../controllers/market.controller');
 const { authenticate } = require('../middleware/auth');

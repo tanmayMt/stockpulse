@@ -1,3 +1,4 @@
+/** Market overview + scoped gainers/losers (popular universe only). */
 const yahoo = require('../services/yahooFinance.service');
 const stockService = require('../services/stock.service');
 const { success } = require('../utils/response');

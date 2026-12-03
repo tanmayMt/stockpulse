@@ -1,3 +1,7 @@
+/**
+ * Typed environment loading with Zod.
+ * Fails fast on boot if required secrets / DB URLs are missing or invalid.
+ */
 const { z } = require('zod');
 require('dotenv').config();
 
@@ -41,6 +45,7 @@ function loadEnv() {
     isTest: data.NODE_ENV === 'test',
     cookieSecure,
     cookieSameSite,
+    // CSRF HMAC key — falls back to JWT_SECRET when CSRF_SECRET is unset
     csrfSecret: data.CSRF_SECRET || data.JWT_SECRET,
   };
 }

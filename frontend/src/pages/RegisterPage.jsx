@@ -1,3 +1,7 @@
+/**
+ * Create-account form — client UX mirrors server Zod rules (length + letter + digit).
+ * Strength meter is advisory only; final validation happens in auth.validator.js.
+ */
 import { useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import MsIcon from '../components/MsIcon';
@@ -17,6 +21,7 @@ const fieldInputBase =
 const fieldInput = `${fieldInputBase} pr-[0.75rem]`;
 const fieldInputWithToggle = `${fieldInputBase} pr-[2.75rem]`;
 
+/** Heuristic 0–4 score for the strength bars (not a cryptographic strength estimate). */
 function passwordScore(val) {
   let score = 0;
   if (val.length >= 8) score += 1;

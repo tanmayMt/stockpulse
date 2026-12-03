@@ -1,3 +1,4 @@
+/** /api/watchlist — all routes require authentication (user-scoped data). */
 const express = require('express');
 const watchlistController = require('../controllers/watchlist.controller');
 const { authenticate } = require('../middleware/auth');

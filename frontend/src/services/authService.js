@@ -1,3 +1,4 @@
+/** Thin wrappers around /api/auth — CSRF + Bearer handled by api.js interceptors. */
 import { api } from './api';
 
 export const authService = {

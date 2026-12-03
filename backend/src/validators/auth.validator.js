@@ -1,3 +1,8 @@
+/**
+ * Auth request schemas (Zod).
+ * Password policy: min 8 chars, at least one letter and one number.
+ * confirmPassword is validated here then discarded after parse (not stored).
+ */
 const { z } = require('zod');
 
 const registerSchema = z

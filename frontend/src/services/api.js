@@ -1,3 +1,15 @@
+/**
+ * Axios API client for the StockPulse backend.
+ *
+ * Libraries: axios
+ *
+ * Auth strategy:
+ * - withCredentials sends HttpOnly `token` cookie when same-site / proxied
+ * - Bearer `sp_access_token` in sessionStorage covers blocked third-party cookies
+ *
+ * CSRF: mutating requests attach `X-CSRF-Token` from `/csrf-token`.
+ * On CSRF_INVALID, refresh once and retry the original request.
+ */
 import axios from 'axios';
 
 /**
@@ -43,7 +55,7 @@ export function setAccessToken(token) {
     if (token) sessionStorage.setItem(ACCESS_TOKEN_KEY, token);
     else sessionStorage.removeItem(ACCESS_TOKEN_KEY);
   } catch {
-    // ignore storage failures
+    // ignore storage failures (private mode, disabled storage)
   }
 }
 
@@ -55,6 +67,7 @@ export function getAccessToken() {
   return accessToken;
 }
 
+/** Fetch (or reuse) a signed CSRF token; `force` refreshes after CSRF_INVALID. */
 export async function ensureCsrfToken(force = false) {
   if (csrfToken && !force) return csrfToken;
   if (csrfPromise) {
@@ -102,6 +115,7 @@ api.interceptors.response.use(
   async (error) => {
     const original = error.config;
     const code = error.response?.data?.error?.code;
+    // Single automatic retry after rotating CSRF — avoids user-visible 403 flakiness
     if (error.response?.status === 403 && code === 'CSRF_INVALID' && original && !original._retry) {
       original._retry = true;
       csrfToken = null;

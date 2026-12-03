@@ -1,3 +1,4 @@
+/** API router mount — all paths are relative to `/api`. */
 const express = require('express');
 const authRoutes = require('./auth.routes');
 const marketRoutes = require('./market.routes');
