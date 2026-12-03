@@ -1,12 +1,9 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
 import { stockService } from '../services/stockService';
-import ChangeBadge from '../components/ChangeBadge';
-import WatchlistButton from '../components/WatchlistButton';
+import StockTable from '../components/StockTable';
 import DataDisclaimer from '../components/DataDisclaimer';
 import LoadingSkeleton from '../components/LoadingSkeleton';
 import ErrorState from '../components/ErrorState';
-import { formatCompact, formatPrice } from '../utils/format';
 import { getErrorMessage } from '../services/api';
 import { useDebounce } from '../hooks/useDebounce';
 
@@ -53,9 +50,9 @@ export default function ExplorePage() {
   return (
     <div className="space-y-5">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight">Explore stocks</h1>
+        <h1 className="text-xl font-semibold tracking-tight">Explore stocks</h1>
         <p className="mt-1 text-sm" style={{ color: 'var(--sp-muted)' }}>
-          Popular Indian and US equities with live Yahoo Finance quotes
+          Search, filter and compare Indian and US equities
         </p>
       </div>
 
@@ -69,8 +66,7 @@ export default function ExplorePage() {
             setQ(e.target.value);
           }}
           placeholder="Filter by name or ticker"
-          className="min-w-[220px] flex-1 rounded-lg border px-3 py-2 text-sm"
-          style={{ borderColor: 'var(--sp-border)', background: 'var(--sp-surface)' }}
+          className="sp-input min-w-[220px] flex-1"
           aria-label="Filter stocks"
         />
         <select
@@ -79,8 +75,7 @@ export default function ExplorePage() {
             setPage(1);
             setMarket(e.target.value);
           }}
-          className="rounded-lg border px-3 py-2 text-sm"
-          style={{ borderColor: 'var(--sp-border)', background: 'var(--sp-surface)' }}
+          className="sp-input w-auto"
           aria-label="Market filter"
         >
           <option value="">All markets</option>
@@ -94,8 +89,7 @@ export default function ExplorePage() {
             setSort(s);
             setOrder(o);
           }}
-          className="rounded-lg border px-3 py-2 text-sm"
-          style={{ borderColor: 'var(--sp-border)', background: 'var(--sp-surface)' }}
+          className="sp-input w-auto"
           aria-label="Sort stocks"
         >
           <option value="name:asc">Name A–Z</option>
@@ -113,48 +107,7 @@ export default function ExplorePage() {
         <ErrorState message={error} onRetry={load} />
       ) : (
         <>
-          <div className="overflow-x-auto rounded-xl border" style={{ borderColor: 'var(--sp-border)' }}>
-            <table className="min-w-full text-left text-sm" style={{ background: 'var(--sp-surface)' }}>
-              <thead style={{ color: 'var(--sp-muted)' }}>
-                <tr>
-                  <th className="px-3 py-3 font-medium">Company</th>
-                  <th className="px-3 py-3 font-medium">Ticker</th>
-                  <th className="px-3 py-3 font-medium">Exchange</th>
-                  <th className="px-3 py-3 font-medium">Price</th>
-                  <th className="px-3 py-3 font-medium">Change</th>
-                  <th className="px-3 py-3 font-medium">Market cap</th>
-                  <th className="px-3 py-3 font-medium">Actions</th>
-                </tr>
-              </thead>
-              <tbody>
-                {stocks.map((s) => (
-                  <tr key={s.symbol} className="border-t" style={{ borderColor: 'var(--sp-border)' }}>
-                    <td className="px-3 py-3">{s.companyName}</td>
-                    <td className="px-3 py-3 font-medium">{s.symbol}</td>
-                    <td className="px-3 py-3">{s.exchange || '—'}</td>
-                    <td className="px-3 py-3">{formatPrice(s.price, s.currency)}</td>
-                    <td className="px-3 py-3">
-                      <ChangeBadge change={s.change} changePercent={s.changePercent} />
-                    </td>
-                    <td className="px-3 py-3">{formatCompact(s.marketCap)}</td>
-                    <td className="px-3 py-3">
-                      <div className="flex items-center gap-2">
-                        <WatchlistButton symbol={s.symbol} />
-                        <Link
-                          to={`/stocks/${encodeURIComponent(s.symbol)}`}
-                          className="rounded-md border px-2.5 py-1.5 text-xs font-medium"
-                          style={{ borderColor: 'var(--sp-border)' }}
-                        >
-                          View
-                        </Link>
-                      </div>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-
+          <StockTable stocks={stocks} showMarketCap showWatchlist />
           <div className="flex items-center justify-between text-sm">
             <p style={{ color: 'var(--sp-muted)' }}>
               Page {pagination.page} of {pagination.totalPages} · {pagination.total} stocks
@@ -164,8 +117,7 @@ export default function ExplorePage() {
                 type="button"
                 disabled={page <= 1}
                 onClick={() => setPage((p) => p - 1)}
-                className="rounded-md border px-3 py-1.5 disabled:opacity-40"
-                style={{ borderColor: 'var(--sp-border)' }}
+                className="sp-btn sp-btn-secondary disabled:opacity-40"
               >
                 Previous
               </button>
@@ -173,8 +125,7 @@ export default function ExplorePage() {
                 type="button"
                 disabled={page >= pagination.totalPages}
                 onClick={() => setPage((p) => p + 1)}
-                className="rounded-md border px-3 py-1.5 disabled:opacity-40"
-                style={{ borderColor: 'var(--sp-border)' }}
+                className="sp-btn sp-btn-secondary disabled:opacity-40"
               >
                 Next
               </button>

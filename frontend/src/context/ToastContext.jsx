@@ -35,17 +35,7 @@ export function ToastProvider({ children }) {
       {children}
       <div className="toast-stack" aria-live="polite">
         {toasts.map((t) => (
-          <div
-            key={t.id}
-            role="status"
-            className="rounded-lg border px-4 py-3 text-sm shadow-lg"
-            style={{
-              background: 'var(--sp-surface)',
-              borderColor:
-                t.type === 'error' ? 'var(--sp-down)' : t.type === 'success' ? 'var(--sp-up)' : 'var(--sp-border)',
-              color: 'var(--sp-text)',
-            }}
-          >
+          <div key={t.id} role="status" className="toast-item" data-type={t.type}>
             {t.message}
           </div>
         ))}

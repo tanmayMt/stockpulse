@@ -30,11 +30,12 @@ export default function WatchlistButton({ symbol, compact = false }) {
       disabled={busy}
       aria-pressed={active}
       aria-label={active ? `Remove ${symbol} from watchlist` : `Add ${symbol} to watchlist`}
-      className="inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1.5 text-xs font-medium disabled:opacity-60"
+      className="sp-btn sp-btn-secondary"
       style={{
         borderColor: active ? 'var(--sp-accent)' : 'var(--sp-border)',
         background: active ? 'var(--sp-accent-soft)' : 'transparent',
         color: active ? 'var(--sp-accent)' : 'var(--sp-text)',
+        padding: compact ? '6px 8px' : undefined,
       }}
     >
       <Star size={14} fill={active ? 'currentColor' : 'none'} />

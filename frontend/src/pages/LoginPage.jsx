@@ -27,19 +27,18 @@ export default function LoginPage() {
   };
 
   return (
-    <form
-      onSubmit={onSubmit}
-      className="rounded-2xl border p-6 shadow-sm"
-      style={{ background: 'var(--sp-surface)', borderColor: 'var(--sp-border)' }}
-      noValidate
-    >
-      <h1 className="text-xl font-semibold">Sign in</h1>
+    <form onSubmit={onSubmit} className="sp-panel p-6" noValidate>
+      <h1 className="text-xl font-semibold tracking-tight">Sign in</h1>
       <p className="mt-1 text-sm" style={{ color: 'var(--sp-muted)' }}>
         Access your StockPulse dashboard
       </p>
 
       {error ? (
-        <p className="mt-4 rounded-md border px-3 py-2 text-sm" style={{ borderColor: 'var(--sp-down)', color: 'var(--sp-down)' }} role="alert">
+        <p
+          className="mt-4 rounded-md border px-3 py-2 text-sm"
+          style={{ borderColor: 'color-mix(in srgb, var(--sp-down) 40%, var(--sp-border))', color: 'var(--sp-down)' }}
+          role="alert"
+        >
           {error}
         </p>
       ) : null}
@@ -54,8 +53,7 @@ export default function LoginPage() {
         required
         value={form.email}
         onChange={(e) => setForm((f) => ({ ...f, email: e.target.value }))}
-        className="mt-1 w-full rounded-lg border px-3 py-2 outline-none"
-        style={{ borderColor: 'var(--sp-border)', background: 'var(--sp-bg)' }}
+        className="sp-input mt-1"
       />
 
       <label className="mt-4 block text-sm font-medium" htmlFor="login-password">
@@ -69,12 +67,11 @@ export default function LoginPage() {
           required
           value={form.password}
           onChange={(e) => setForm((f) => ({ ...f, password: e.target.value }))}
-          className="w-full rounded-lg border px-3 py-2 pr-10 outline-none"
-          style={{ borderColor: 'var(--sp-border)', background: 'var(--sp-bg)' }}
+          className="sp-input pr-10"
         />
         <button
           type="button"
-          className="absolute right-2 top-1/2 -translate-y-1/2 p-1"
+          className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-1"
           onClick={() => setShowPassword((v) => !v)}
           aria-label={showPassword ? 'Hide password' : 'Show password'}
         >
@@ -91,12 +88,7 @@ export default function LoginPage() {
         Remember me
       </label>
 
-      <button
-        type="submit"
-        disabled={busy}
-        className="mt-6 w-full rounded-lg px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-60"
-        style={{ background: 'var(--sp-accent)' }}
-      >
+      <button type="submit" disabled={busy} className="sp-btn sp-btn-primary mt-6 w-full py-2.5">
         {busy ? 'Signing in…' : 'Sign in'}
       </button>
 

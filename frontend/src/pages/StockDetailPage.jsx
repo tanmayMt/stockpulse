@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
-import { useParams } from 'react-router-dom';
+import { Link, useParams } from 'react-router-dom';
 import { stockService } from '../services/stockService';
-import ChangeBadge from '../components/ChangeBadge';
+import PriceChange from '../components/PriceChange';
 import WatchlistButton from '../components/WatchlistButton';
-import PriceChart from '../components/PriceChart';
+import StockPriceChart from '../components/StockPriceChart';
+import FinancialStat from '../components/FinancialStat';
 import DataDisclaimer from '../components/DataDisclaimer';
 import LoadingSkeleton from '../components/LoadingSkeleton';
 import ErrorState from '../components/ErrorState';
@@ -77,20 +78,29 @@ export default function StockDetailPage() {
 
   return (
     <div className="space-y-5">
+      <nav className="text-xs" style={{ color: 'var(--sp-muted)' }} aria-label="Breadcrumb">
+        <Link to="/explore" className="hover:underline">
+          Explore
+        </Link>
+        <span className="mx-1.5">/</span>
+        <span style={{ color: 'var(--sp-text)' }}>{stock.symbol}</span>
+      </nav>
+
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <p className="text-sm" style={{ color: 'var(--sp-muted)' }}>
-            {stock.symbol}
+            {stock.symbol} · {stock.exchange || '—'} · {stock.currency || '—'}
           </p>
-          <h1 className="text-2xl font-semibold tracking-tight">
+          <h1 className="mt-1 text-2xl font-semibold tracking-tight">
             {stock.companyName || stock.longName || stock.shortName}
           </h1>
-          <div className="mt-2 flex flex-wrap items-end gap-4">
-            <p className="text-3xl font-semibold">{formatPrice(stock.price, stock.currency)}</p>
-            <ChangeBadge change={stock.change} changePercent={stock.changePercent} currency={stock.currency} />
+          <div className="mt-3 flex flex-wrap items-end gap-4">
+            <p className="text-3xl font-semibold tabular">{formatPrice(stock.price, stock.currency)}</p>
+            <PriceChange change={stock.change} changePercent={stock.changePercent} size="lg" />
           </div>
           <p className="mt-2 text-xs" style={{ color: 'var(--sp-muted)' }}>
             Quote time: {formatDateTime(stock.quoteTimestamp)}
+            {stock.marketState ? ` · Market ${stock.marketState}` : ''}
           </p>
         </div>
         <WatchlistButton symbol={stock.symbol} />
@@ -105,20 +115,11 @@ export default function StockDetailPage() {
 
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
         {stats.map((s) => (
-          <div
-            key={s.label}
-            className="rounded-xl border px-3 py-3"
-            style={{ borderColor: 'var(--sp-border)', background: 'var(--sp-surface)' }}
-          >
-            <p className="text-xs" style={{ color: 'var(--sp-muted)' }}>
-              {s.label}
-            </p>
-            <p className="mt-1 text-sm font-semibold">{s.value}</p>
-          </div>
+          <FinancialStat key={s.label} label={s.label} value={s.value} />
         ))}
       </div>
 
-      <PriceChart
+      <StockPriceChart
         points={history?.points || []}
         range={range}
         onRangeChange={setRange}
@@ -127,11 +128,8 @@ export default function StockDetailPage() {
       />
 
       {stock.company?.description ? (
-        <section
-          className="rounded-xl border p-4"
-          style={{ borderColor: 'var(--sp-border)', background: 'var(--sp-surface)' }}
-        >
-          <h2 className="text-sm font-semibold">Company information</h2>
+        <section className="sp-panel p-4">
+          <h2 className="text-sm font-semibold">Company overview</h2>
           <div className="mt-2 flex flex-wrap gap-4 text-xs" style={{ color: 'var(--sp-muted)' }}>
             {stock.company.sector ? <span>Sector: {stock.company.sector}</span> : null}
             {stock.company.industry ? <span>Industry: {stock.company.industry}</span> : null}
