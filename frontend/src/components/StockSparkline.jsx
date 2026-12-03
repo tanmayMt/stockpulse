@@ -1,26 +1,50 @@
-import { Line, LineChart, ResponsiveContainer, YAxis } from 'recharts';
-import { changeTone } from '../utils/format';
+export default function StockSparkline({
+  data = [],
+  changePercent,
+  width = 80,
+  height = 36,
+  className = '',
+}) {
+  const values = (data || [])
+    .map((p) => (typeof p === 'number' ? p : p?.v ?? p?.close ?? p?.value))
+    .filter((v) => v != null && !Number.isNaN(Number(v)))
+    .map(Number);
 
-export default function StockSparkline({ data = [], changePercent, width = 96, height = 36 }) {
-  if (!data.length) {
-    return (
-      <div className="text-xs" style={{ width, height, color: 'var(--sp-muted)' }}>
-        —
-      </div>
-    );
+  if (values.length < 2) {
+    return <div className={`shrink-0 ${className}`} style={{ width, height }} aria-hidden="true" />;
   }
 
-  const tone = changeTone(changePercent);
-  const stroke = tone === 'up' ? 'var(--sp-up)' : tone === 'down' ? 'var(--sp-down)' : 'var(--sp-muted)';
+  const min = Math.min(...values);
+  const max = Math.max(...values);
+  const range = max - min || 1;
+  const padY = 3;
+  const points = values
+    .map((v, i) => {
+      const x = (i / (values.length - 1)) * (width - 4) + 2;
+      const y = height - padY - ((v - min) / range) * (height - padY * 2);
+      return `${x},${y}`;
+    })
+    .join(' ');
+
+  const up = changePercent == null ? values[values.length - 1] >= values[0] : Number(changePercent) >= 0;
+  const stroke = up ? '#059669' : '#DC2626';
 
   return (
-    <div style={{ width, height }} aria-hidden="true">
-      <ResponsiveContainer width="100%" height="100%">
-        <LineChart data={data}>
-          <YAxis domain={['dataMin', 'dataMax']} hide />
-          <Line type="monotone" dataKey="v" stroke={stroke} strokeWidth={1.75} dot={false} isAnimationActive={false} />
-        </LineChart>
-      </ResponsiveContainer>
-    </div>
+    <svg
+      className={`shrink-0 ${className}`}
+      width={width}
+      height={height}
+      viewBox={`0 0 ${width} ${height}`}
+      fill="none"
+      aria-hidden="true"
+    >
+      <polyline
+        points={points}
+        stroke={stroke}
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
   );
 }

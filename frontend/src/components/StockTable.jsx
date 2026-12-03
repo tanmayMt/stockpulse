@@ -1,27 +1,28 @@
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import PriceChange from './PriceChange';
-import WatchlistButton from './WatchlistButton';
 import StockSparkline from './StockSparkline';
+import WatchlistButton from './WatchlistButton';
 import { formatCompact, formatPrice } from '../utils/format';
 
-function TickerBadge({ symbol, name }) {
+function TickerCell({ symbol, name, exchange }) {
   const initials = (symbol || '?').replace(/[^A-Za-z]/g, '').slice(0, 2).toUpperCase() || '•';
   return (
-    <div className="flex items-center gap-3 min-w-0">
-      <div
-        className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-[11px] font-semibold"
-        style={{ background: 'var(--sp-accent-soft)', color: 'var(--sp-accent)' }}
-        aria-hidden="true"
-      >
+    <div className="flex items-center gap-md">
+      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded bg-light-secondary-container font-mono text-mono-sm text-light-on-secondary-container dark:bg-dark-secondary-container dark:text-dark-on-secondary-container">
         {initials}
-      </div>
+      </span>
       <div className="min-w-0">
-        <Link to={`/stocks/${encodeURIComponent(symbol)}`} className="block truncate text-sm font-semibold hover:underline">
-          {symbol}
-        </Link>
-        <p className="truncate text-xs" style={{ color: 'var(--sp-muted)' }}>
-          {name}
-        </p>
+        <div className="flex flex-wrap items-center gap-sm">
+          <div className="font-mono text-mono-md text-light-on-surface dark:text-dark-on-surface">{symbol}</div>
+          {exchange ? (
+            <span className="rounded-sm bg-light-surface-container px-sm py-xs font-mono text-mono-sm text-light-on-surface-variant dark:bg-dark-surface-container-high dark:text-dark-on-surface-variant">
+              {exchange}
+            </span>
+          ) : null}
+        </div>
+        <div className="truncate font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+          {name || '—'}
+        </div>
       </div>
     </div>
   );
@@ -30,80 +31,146 @@ function TickerBadge({ symbol, name }) {
 export default function StockTable({
   stocks = [],
   showMarketCap = true,
-  showSparkline = false,
-  showWatchlist = true,
+  showVolume = false,
+  showSparkline = true,
+  showInspect = true,
+  showWatchlist = false,
+  showExchange = false,
   emptyLabel = 'No stocks to display',
+  onRowSelect,
 }) {
+  const navigate = useNavigate();
+
   if (!stocks.length) {
     return (
-      <div className="sp-panel px-4 py-8 text-sm" style={{ color: 'var(--sp-muted)' }}>
+      <div className="px-xl py-10 text-center font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
         {emptyLabel}
       </div>
     );
   }
 
   return (
-    <div className="sp-panel overflow-x-auto">
-      <table className="min-w-full text-left text-sm">
-        <thead
-          className="sticky top-0 z-10 text-xs font-medium uppercase tracking-wide"
-          style={{ color: 'var(--sp-muted)', background: 'var(--sp-surface)', borderBottom: '1px solid var(--sp-border)' }}
-        >
+    <div className="overflow-x-auto">
+      <table className="w-full border-collapse text-left">
+        <thead className="sticky top-0 z-10 border-b border-light-outline-variant bg-light-surface-container-low dark:border-dark-outline-variant dark:bg-dark-surface-container-high">
           <tr>
-            <th className="px-4 py-3 font-medium">Symbol</th>
-            <th className="px-4 py-3 font-medium">Exchange</th>
-            <th className="px-4 py-3 text-right font-medium">Price</th>
-            <th className="px-4 py-3 text-right font-medium">Change</th>
-            {showMarketCap ? <th className="px-4 py-3 text-right font-medium">Market cap</th> : null}
-            {showSparkline ? <th className="px-4 py-3 font-medium">Trend</th> : null}
-            {showWatchlist ? <th className="px-4 py-3 font-medium">Actions</th> : null}
+            <th
+              scope="col"
+              className="px-xl py-md font-label text-label-sm uppercase text-light-on-surface-variant dark:text-dark-on-surface-variant"
+            >
+              Symbol &amp; Company
+            </th>
+            <th
+              scope="col"
+              className="px-lg py-md text-right font-label text-label-sm uppercase text-light-on-surface-variant dark:text-dark-on-surface-variant"
+            >
+              Last Price
+            </th>
+            <th
+              scope="col"
+              className="px-lg py-md text-right font-label text-label-sm uppercase text-light-on-surface-variant dark:text-dark-on-surface-variant"
+            >
+              24h Change
+            </th>
+            {showSparkline ? (
+              <th
+                scope="col"
+                className="px-lg py-md font-label text-label-sm uppercase text-light-on-surface-variant dark:text-dark-on-surface-variant"
+              >
+                7D Trend
+              </th>
+            ) : null}
+            {showMarketCap ? (
+              <th
+                scope="col"
+                className="px-lg py-md text-right font-label text-label-sm uppercase text-light-on-surface-variant dark:text-dark-on-surface-variant"
+              >
+                Market Cap
+              </th>
+            ) : null}
+            {showVolume ? (
+              <th
+                scope="col"
+                className="px-lg py-md text-right font-label text-label-sm uppercase text-light-on-surface-variant dark:text-dark-on-surface-variant"
+              >
+                Volume
+              </th>
+            ) : null}
+            {showWatchlist || showInspect ? (
+              <th
+                scope="col"
+                className="px-xl py-md text-right font-label text-label-sm uppercase text-light-on-surface-variant dark:text-dark-on-surface-variant"
+              >
+                Action
+              </th>
+            ) : null}
           </tr>
         </thead>
-        <tbody>
-          {stocks.map((s) => (
-            <tr
-              key={s.symbol}
-              className="border-t transition-colors hover:bg-[var(--sp-surface-2)]"
-              style={{ borderColor: 'var(--sp-border)' }}
-            >
-              <td className="px-4 py-3">
-                <TickerBadge symbol={s.symbol} name={s.companyName || s.longName || s.shortName} />
-              </td>
-              <td className="px-4 py-3 text-xs" style={{ color: 'var(--sp-muted)' }}>
-                {s.exchange || '—'}
-              </td>
-              <td className="px-4 py-3 text-right tabular font-medium">
-                {formatPrice(s.price, s.currency)}
-              </td>
-              <td className="px-4 py-3 text-right">
-                <PriceChange change={s.change} changePercent={s.changePercent} />
-              </td>
-              {showMarketCap ? (
-                <td className="px-4 py-3 text-right tabular" style={{ color: 'var(--sp-muted)' }}>
-                  {formatCompact(s.marketCap)}
+        <tbody className="divide-y divide-light-outline-variant dark:divide-dark-outline-variant">
+          {stocks.map((s) => {
+            const name = s.companyName || s.longName || s.shortName;
+            return (
+              <tr
+                key={s.symbol}
+                className="cursor-pointer transition-colors duration-state-change hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-high"
+                onClick={() => {
+                  onRowSelect?.(s);
+                  if (!onRowSelect) navigate(`/stocks/${encodeURIComponent(s.symbol)}`);
+                }}
+              >
+                <td className="px-xl py-md">
+                  <TickerCell
+                    symbol={s.symbol}
+                    name={name}
+                    exchange={showExchange ? s.exchange : null}
+                  />
                 </td>
-              ) : null}
-              {showSparkline ? (
-                <td className="px-4 py-3">
-                  <StockSparkline data={s.sparkline || []} changePercent={s.changePercent} />
+                <td className="px-lg py-md text-right font-mono text-mono-md tabular-nums text-light-on-surface dark:text-dark-on-surface">
+                  {formatPrice(s.price, s.currency)}
                 </td>
-              ) : null}
-              {showWatchlist ? (
-                <td className="px-4 py-3">
-                  <div className="flex items-center gap-2">
-                    <WatchlistButton symbol={s.symbol} compact />
-                    <Link
-                      to={`/stocks/${encodeURIComponent(s.symbol)}`}
-                      className="sp-btn sp-btn-secondary"
-                      style={{ padding: '6px 8px', fontSize: 12 }}
-                    >
-                      View
-                    </Link>
-                  </div>
+                <td className="px-lg py-md text-right">
+                  <PriceChange changePercent={s.changePercent} showChange={false} />
                 </td>
-              ) : null}
-            </tr>
-          ))}
+                {showSparkline ? (
+                  <td className="px-lg py-md">
+                    <StockSparkline
+                      width={80}
+                      height={24}
+                      className="h-6 w-20"
+                      data={s.sparkline || []}
+                      changePercent={s.changePercent}
+                    />
+                  </td>
+                ) : null}
+                {showMarketCap ? (
+                  <td className="px-lg py-md text-right font-mono text-mono-md tabular-nums text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                    {formatCompact(s.marketCap)}
+                  </td>
+                ) : null}
+                {showVolume ? (
+                  <td className="px-lg py-md text-right font-mono text-mono-md tabular-nums text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                    {formatCompact(s.volume)}
+                  </td>
+                ) : null}
+                {showWatchlist || showInspect ? (
+                  <td className="px-xl py-md text-right">
+                    <div className="inline-flex items-center justify-end gap-sm">
+                      {showWatchlist ? <WatchlistButton symbol={s.symbol} compact /> : null}
+                      {showInspect ? (
+                        <Link
+                          to={`/stocks/${encodeURIComponent(s.symbol)}`}
+                          className="rounded border border-light-outline-variant px-md py-xs font-label text-label-lg text-light-primary transition-colors duration-state-change hover:bg-light-secondary-container dark:border-dark-outline-variant dark:text-dark-primary"
+                          onClick={(e) => e.stopPropagation()}
+                        >
+                          Inspect
+                        </Link>
+                      ) : null}
+                    </div>
+                  </td>
+                ) : null}
+              </tr>
+            );
+          })}
         </tbody>
       </table>
     </div>

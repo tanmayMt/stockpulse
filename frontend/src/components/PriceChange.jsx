@@ -1,19 +1,51 @@
 import { changeTone, formatPercent, formatSignedNumber } from '../utils/format';
 
-export default function PriceChange({ change, changePercent, size = 'sm' }) {
+export default function PriceChange({
+  change,
+  changePercent,
+  size = 'sm',
+  mode = 'pill',
+  showChange = true,
+}) {
   const tone = changeTone(changePercent ?? change);
-  const color =
-    tone === 'up' ? 'var(--sp-up)' : tone === 'down' ? 'var(--sp-down)' : 'var(--sp-muted)';
   const label = tone === 'up' ? 'Up' : tone === 'down' ? 'Down' : 'Unchanged';
-  const textSize = size === 'lg' ? 'text-base' : 'text-sm';
+
+  const content =
+    showChange && change != null
+      ? `${formatSignedNumber(change)} (${formatPercent(changePercent)})`
+      : formatPercent(changePercent);
+
+  if (mode === 'inline') {
+    const color =
+      tone === 'up'
+        ? 'text-on-positive-container dark:text-positive-container'
+        : tone === 'down'
+          ? 'text-on-negative-container dark:text-negative-container'
+          : 'text-light-on-surface-variant dark:text-dark-on-surface-variant';
+    return (
+      <span className={`inline-flex items-center gap-xs font-mono text-mono-sm tabular-nums ${color}`}>
+        <span className="sr-only">{label}: </span>
+        {content}
+      </span>
+    );
+  }
+
+  const pill =
+    tone === 'up'
+      ? 'bg-positive-container text-on-positive-container'
+      : tone === 'down'
+        ? 'bg-negative-container text-on-negative-container'
+        : 'bg-light-surface-container text-light-on-surface-variant dark:bg-dark-surface-container-high dark:text-dark-on-surface-variant';
 
   return (
-    <span className={`inline-flex items-center gap-1.5 tabular ${textSize} font-medium`} style={{ color }}>
+    <span
+      role="status"
+      className={`inline-flex items-center rounded-full px-sm py-xs font-mono text-mono-sm tabular-nums ${pill} ${
+        size === 'lg' ? 'text-mono-md' : ''
+      }`}
+    >
       <span className="sr-only">{label}: </span>
-      <span aria-hidden="true">{tone === 'up' ? '▲' : tone === 'down' ? '▼' : '•'}</span>
-      <span>
-        {formatSignedNumber(change)} ({formatPercent(changePercent)})
-      </span>
+      <span data-design-text-token="mono-sm">{showChange ? formatPercent(changePercent) : content}</span>
     </span>
   );
 }

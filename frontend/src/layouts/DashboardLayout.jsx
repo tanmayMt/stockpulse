@@ -13,7 +13,7 @@ export default function DashboardLayout() {
 
   if (loading) {
     return (
-      <div className="p-8">
+      <div className="bg-light-background p-lg dark:bg-dark-background sm:p-xl">
         <LoadingSkeleton rows={8} />
       </div>
     );
@@ -27,7 +27,7 @@ export default function DashboardLayout() {
   };
 
   return (
-    <div className="min-h-screen lg:flex" style={{ background: 'var(--sp-bg)' }}>
+    <div className="flex min-h-screen w-full overflow-x-hidden bg-light-background text-light-on-background dark:bg-dark-background dark:text-dark-on-background">
       <AppSidebar
         open={sidebarOpen}
         onClose={() => setSidebarOpen(false)}
@@ -36,9 +36,9 @@ export default function DashboardLayout() {
         user={user}
         onLogout={onLogout}
       />
-      <div className="min-w-0 flex-1">
+      <div className="relative z-0 flex min-w-0 flex-1 flex-col overflow-x-hidden">
         <AppHeader user={user} onLogout={onLogout} onOpenSidebar={() => setSidebarOpen(true)} />
-        <main className="px-4 py-5 md:px-6 md:py-6">
+        <main className="relative z-0 flex w-full min-w-0 flex-1 flex-col gap-lg px-md py-lg sm:gap-xl sm:px-lg sm:py-xl lg:px-xl xl:px-[2rem]">
           <Outlet />
         </main>
       </div>

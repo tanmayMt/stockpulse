@@ -1,15 +1,12 @@
-export default function FinancialStat({ label, value, hint }) {
+export default function FinancialStat({ label, value }) {
   return (
-    <div className="sp-panel px-3 py-3">
-      <p className="text-xs font-medium" style={{ color: 'var(--sp-muted)' }}>
+    <div className="rounded-md border border-light-outline-variant bg-light-surface-container-lowest p-lg dark:border-dark-outline-variant dark:bg-dark-surface-container">
+      <div className="font-label text-label-sm uppercase text-light-on-surface-variant dark:text-dark-on-surface-variant">
         {label}
-      </p>
-      <p className="mt-1 text-sm font-semibold tabular">{value}</p>
-      {hint ? (
-        <p className="mt-1 text-xs" style={{ color: 'var(--sp-muted)' }}>
-          {hint}
-        </p>
-      ) : null}
+      </div>
+      <div className="mt-xs font-mono text-mono-md tabular-nums text-light-on-surface dark:text-dark-on-surface">
+        {value}
+      </div>
     </div>
   );
 }

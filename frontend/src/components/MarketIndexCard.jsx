@@ -1,35 +1,50 @@
-import PriceChange from './PriceChange';
 import StockSparkline from './StockSparkline';
-import { formatDateTime, formatPrice } from '../utils/format';
+import { formatPercent, formatPrice, formatSignedNumber } from '../utils/format';
 
 export default function MarketIndexCard({ index }) {
-  return (
-    <article className="sp-panel p-4">
-      <div className="flex items-start justify-between gap-3">
-        <div className="min-w-0">
-          <p className="text-[11px] font-medium uppercase tracking-wide" style={{ color: 'var(--sp-muted)' }}>
-            {index.symbol}
-          </p>
-          <h2 className="mt-0.5 truncate text-sm font-semibold">{index.name}</h2>
-        </div>
-        <StockSparkline data={index.sparkline} changePercent={index.changePercent} />
-      </div>
+  const up = Number(index.changePercent) >= 0;
+  const deltaClass = up
+    ? 'text-on-positive-container dark:text-positive-container'
+    : 'text-on-negative-container dark:text-negative-container';
 
-      {index.available ? (
-        <>
-          <p className="mt-3 text-xl font-semibold tabular">{formatPrice(index.price, index.currency || 'USD')}</p>
-          <div className="mt-1">
-            <PriceChange change={index.change} changePercent={index.changePercent} />
-          </div>
-          <p className="mt-2 text-[11px]" style={{ color: 'var(--sp-muted)' }}>
-            Quote {formatDateTime(index.quoteTimestamp)}
-          </p>
-        </>
-      ) : (
-        <p className="mt-3 text-sm" style={{ color: 'var(--sp-muted)' }}>
-          Data unavailable
-        </p>
-      )}
+  return (
+    <article className="flex h-full flex-col justify-between gap-md rounded-md border border-light-outline-variant bg-light-surface-container-lowest p-lg dark:border-dark-outline-variant dark:bg-dark-surface-container">
+      <header className="flex items-center justify-between gap-sm">
+        <span className="font-label text-label-lg text-light-on-surface-variant dark:text-dark-on-surface-variant">
+          {index.name}
+        </span>
+        <span className="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+          {index.symbol?.replace('^', '') || index.symbol}
+        </span>
+      </header>
+      <div className="flex items-end justify-between gap-md">
+        <div>
+          {index.available ? (
+            <>
+              <div className="font-headline text-headline-lg tabular-nums text-light-on-surface dark:text-dark-on-surface">
+                {formatPrice(index.price, index.currency || 'USD').replace(/^\$/, '').replace(/^[A-Z]{3}\s?/, '')}
+              </div>
+              <div className="mt-xs flex items-center gap-xs">
+                <span className={`font-mono text-mono-sm tabular-nums ${deltaClass}`}>
+                  {formatPercent(index.changePercent)}
+                </span>
+                <span className="font-mono text-mono-sm tabular-nums text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                  ({formatSignedNumber(index.change)})
+                </span>
+              </div>
+            </>
+          ) : (
+            <p className="font-body text-body-md text-light-on-surface-variant">Data unavailable</p>
+          )}
+        </div>
+        <StockSparkline
+          className="h-9 w-20"
+          width={80}
+          height={36}
+          data={index.sparkline}
+          changePercent={index.changePercent}
+        />
+      </div>
     </article>
   );
 }

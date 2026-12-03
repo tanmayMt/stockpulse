@@ -1,9 +1,9 @@
-import { Menu } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import StockSearch from './StockSearch';
 import MarketStatus from './MarketStatus';
 import ThemeToggle from './ThemeToggle';
 import UserDropdown from './UserDropdown';
+import MsIcon from './MsIcon';
 import { api } from '../services/api';
 
 export default function AppHeader({ user, onLogout, onOpenSidebar }) {
@@ -33,16 +33,21 @@ export default function AppHeader({ user, onLogout, onOpenSidebar }) {
   }, []);
 
   return (
-    <header
-      className="sticky top-0 z-20 border-b px-4 py-3"
-      style={{ background: 'color-mix(in srgb, var(--sp-surface) 92%, transparent)', borderColor: 'var(--sp-border)', backdropFilter: 'blur(8px)' }}
-    >
-      <div className="flex flex-wrap items-center gap-3">
-        <button type="button" className="sp-btn sp-btn-secondary p-2 lg:hidden" onClick={onOpenSidebar} aria-label="Open menu">
-          <Menu size={18} />
+    <header className="sticky top-0 z-20 flex w-full min-w-0 flex-wrap items-center justify-between gap-md border-b border-light-outline-variant bg-light-surface-container-lowest px-md py-md sm:gap-lg sm:px-lg lg:px-xl xl:px-2xl dark:border-dark-outline-variant dark:bg-dark-surface-container-low">
+      <div className="flex min-w-0 flex-1 items-center gap-md sm:max-w-[42rem] lg:max-w-[48rem] xl:max-w-[56rem]">
+        <button
+          type="button"
+          className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded border border-light-outline-variant text-light-on-surface-variant lg:hidden dark:border-dark-outline-variant"
+          onClick={onOpenSidebar}
+          aria-label="Open menu"
+        >
+          <MsIcon name="menu" />
         </button>
-        <StockSearch className="min-w-[220px] flex-1" />
-        <div className="hidden md:block">
+        <StockSearch className="min-w-0 flex-1" />
+      </div>
+
+      <div className="flex shrink-0 items-center gap-sm sm:gap-lg">
+        <div className="hidden lg:block">
           <MarketStatus status={marketStatus.status} retrievedAt={marketStatus.retrievedAt} />
         </div>
         <ThemeToggle />

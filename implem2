@@ -1,0 +1,273 @@
+Act as a Senior UI/UX Designer, Fintech Product Designer, and Senior React Frontend Engineer with expertise in enterprise-grade financial applications.
+
+Redesign the existing **StockPulse – Stock Market Dashboard** with a unique, premium, professional, and industry-standard UI/UX.
+
+Take design inspiration from TradingView, Bloomberg, Yahoo Finance, Stripe, and Linear, but create an original visual identity. Do not directly copy any existing platform.
+
+## 1. Design Objectives
+
+- Create a production-quality fintech application.
+- Maintain a professional, sophisticated and trustworthy appearance.
+- Prioritize usability, readability and information hierarchy.
+- Make complex financial information easy to understand.
+- Avoid generic AI-generated dashboard designs.
+- Ensure every page follows a consistent design system.
+- Preserve all existing functionality, backend APIs, authentication, database operations and Yahoo Finance integration.
+
+## 2. Visual Design System
+
+Use a modern, minimal financial design language.
+
+Typography:
+- Use Inter or Geist for the primary interface.
+- Use tabular numerals for financial values.
+- Maintain consistent font sizes and weights.
+- Avoid oversized headings and unnecessary bold text.
+
+Light theme:
+- Background: #F8FAFC
+- Surface: #FFFFFF
+- Primary text: #0F172A
+- Secondary text: #64748B
+- Border: #E2E8F0
+- Primary accent: #2563EB
+- Positive change: #059669
+- Negative change: #DC2626
+
+Dark theme:
+- Background: #0B1120
+- Surface: #111827
+- Secondary surface: #1E293B
+- Primary text: #F1F5F9
+- Secondary text: #94A3B8
+- Border: #263244
+- Primary accent: #60A5FA
+- Positive change: #34D399
+- Negative change: #F87171
+
+Use centralized design tokens for colours, typography, spacing, shadows and border radius.
+
+Use an 8px spacing system, subtle borders, minimal shadows and consistent corner radii.
+
+Avoid excessive gradients, glassmorphism, oversized cards, decorative illustrations and unnecessary animations.
+
+## 3. Application Layout
+
+Create a professional application shell containing:
+
+Sidebar:
+- Custom StockPulse brand logo.
+- Overview.
+- Explore Stocks.
+- My Watchlist.
+- Profile and Settings.
+- Collapsible navigation.
+- Active navigation indicators.
+- User account section at the bottom.
+
+Header:
+- Global stock search.
+- Keyboard search shortcut.
+- Market data status.
+- Last updated timestamp.
+- Light/dark theme switcher.
+- User profile dropdown.
+
+Maintain consistent navigation across all authenticated pages.
+
+## 4. Dashboard Overview
+
+Design a sophisticated financial dashboard containing:
+
+- Compact market overview heading.
+- Market index cards with latest values, percentage changes and sparklines.
+- Interactive market performance chart.
+- Chart duration filters.
+- Popular stocks table.
+- Top gainers and losers.
+- Personal watchlist preview.
+- Market data source and freshness information.
+
+Use a balanced grid layout with appropriate whitespace and information density.
+
+Do not make every section an oversized card.
+
+Prioritize important market information above the fold.
+
+## 5. Stock Explorer
+
+Create an enterprise-grade financial data table with:
+
+- Company logo or ticker initials.
+- Company name and ticker symbol.
+- Exchange.
+- Current or latest available price.
+- Price change.
+- Percentage change.
+- Market capitalization.
+- Mini historical trend chart where available.
+- Watchlist action.
+
+Include:
+- Advanced search.
+- Market filters.
+- Sortable columns.
+- Pagination.
+- Sticky table header where appropriate.
+- Row hover effects.
+- Compact and readable financial values.
+- Responsive mobile layout.
+
+Right-align numeric columns and maintain consistent decimal precision.
+
+## 6. Stock Details Page
+
+Create a premium financial analytics experience.
+
+Include:
+- Breadcrumb navigation.
+- Company identity and ticker symbol.
+- Prominent stock price.
+- Price change and percentage change.
+- Exchange and currency information.
+- Watchlist action.
+- Market status and data timestamp.
+- Large interactive historical price chart.
+- Chart range selector.
+- Chart tooltips and crosshair.
+- Key financial statistics.
+- Company overview where available.
+
+Provide line and candlestick chart options if supported by the available data and charting library.
+
+Ensure charts are readable, responsive and professionally styled.
+
+## 7. Watchlist Page
+
+Create a personalized watchlist experience.
+
+Include:
+- Saved stock count.
+- Watchlist search.
+- Stock performance summary.
+- Professional stock table.
+- Add and remove actions.
+- Meaningful empty state.
+- Quick navigation to stock details.
+
+Do not display portfolio value, investment returns or profit/loss unless the required holdings and transaction data actually exist.
+
+## 8. Login and Registration
+
+Create a premium split-screen authentication layout.
+
+Include:
+- StockPulse branding.
+- Clean and accessible forms.
+- Password visibility toggle.
+- Inline validation.
+- Loading states.
+- Clear error messages.
+- Professional financial-themed visual elements.
+- Responsive mobile layout.
+
+Avoid unnecessary form fields and distracting decorations.
+
+## 9. User Experience and Interactions
+
+Implement:
+- Smooth and subtle transitions.
+- Consistent hover and focus states.
+- Skeleton loading screens.
+- Professional toast notifications.
+- Search suggestions.
+- Keyboard navigation.
+- Accessible tooltips.
+- Meaningful empty states.
+- Retry options for failed requests.
+- Confirmation dialogs where necessary.
+- Responsive dropdowns and menus.
+
+Keep interactions fast, predictable and purposeful.
+
+## 10. Responsive Design
+
+Ensure the application works correctly across:
+
+- Large desktop monitors.
+- Standard laptops.
+- Tablets.
+- Mobile devices.
+
+On smaller screens:
+- Convert the sidebar into a navigation drawer.
+- Reorganize dashboard cards.
+- Adapt financial tables.
+- Maintain readable chart labels.
+- Prevent page-level horizontal overflow.
+- Provide appropriately sized touch targets.
+
+## 11. Accessibility
+
+Follow WCAG 2.2 AA accessibility principles.
+
+- Maintain sufficient colour contrast.
+- Support keyboard navigation.
+- Provide visible focus indicators.
+- Use semantic HTML.
+- Add accessible labels to icon buttons.
+- Support reduced-motion preferences.
+- Do not rely only on green and red to communicate financial changes.
+
+## 12. Reusable Component Architecture
+
+Create reusable components for:
+
+- AppSidebar
+- AppHeader
+- MarketIndexCard
+- StockTable
+- StockPriceChart
+- StockSparkline
+- StockSearch
+- MarketStatus
+- WatchlistButton
+- PriceChange
+- FinancialStat
+- LoadingSkeleton
+- EmptyState
+- ErrorState
+- ThemeToggle
+- UserDropdown
+
+Use Lucide React icons consistently.
+
+Avoid duplicated styles and components.
+
+## 13. Data Integrity
+
+- Preserve the existing Yahoo Finance integration.
+- Never hardcode financial prices.
+- Never display fabricated charts or market statistics.
+- Clearly identify delayed, historical, stale or unavailable data.
+- Display the correct currency for each stock.
+- Handle missing financial values gracefully.
+- Do not introduce actual trading functionality.
+
+## 14. Final Implementation Instructions
+
+First inspect the existing frontend, components, routes, styles and functionality.
+
+Then create a centralized design system and progressively redesign all pages.
+
+Do not unnecessarily modify the backend, database schema or existing API contracts.
+
+Ensure all buttons, filters, charts, forms, navigation and watchlist actions remain functional.
+
+Test light mode, dark mode, mobile responsiveness, accessibility and all major user interactions.
+
+Run the production build and resolve any errors.
+
+The final application must look like a professionally designed commercial fintech SaaS product, not a generic template or student project.
+
+Implement the redesign directly in the existing codebase. Do not only provide suggestions or mockups.

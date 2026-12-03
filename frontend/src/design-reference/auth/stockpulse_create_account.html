@@ -1,0 +1,438 @@
+<!DOCTYPE html><html lang="en" class="light"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>StockPulse — Create Account</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'rail': '#F1F3F8',
+        'on-rail': '#1A1B23',
+        'rail-muted': '#4B4F62',
+        'rail-active': '#FFFFFF',
+        'positive': '#059669',
+        'on-positive': '#1C1C1C',
+        'positive-container': '#D1FAE5',
+        'on-positive-container': '#065F46',
+        'negative': '#DC2626',
+        'on-negative': '#FFFFFF',
+        'negative-container': '#FEE2E2',
+        'on-negative-container': '#991B1B',
+        'warning': '#D97706',
+        'on-warning': '#2A2A2A',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#92400E',
+        'light-primary': '#0037B0',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#1D4ED8',
+        'light-on-primary-container': '#FFFFFF',
+        'light-secondary': '#4D5B94',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#DCE1FF',
+        'light-on-secondary-container': '#03164D',
+        'light-tertiary': '#7F2500',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#FFDBCF',
+        'light-on-tertiary-container': '#390C00',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#F5F6FA',
+        'light-on-background': '#1A1B23',
+        'light-surface': '#FAF8FF',
+        'light-surface-dim': '#D9D9E5',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F3F2FE',
+        'light-surface-container': '#EDEDF9',
+        'light-surface-container-high': '#E8E7F3',
+        'light-surface-container-highest': '#E2E1ED',
+        'light-on-surface': '#1A1B23',
+        'light-surface-variant': '#E0E1F4',
+        'light-on-surface-variant': '#434655',
+        'light-outline': '#747686',
+        'light-outline-variant': '#C4C5D7',
+        'light-inverse-surface': '#2E3039',
+        'light-inverse-on-surface': '#F0F0FB',
+        'light-inverse-primary': '#B7C4FF',
+        'dark-primary': '#B7C4FF',
+        'dark-on-primary': '#002682',
+        'dark-primary-container': '#1D4ED8',
+        'dark-on-primary-container': '#FFFFFF',
+        'dark-secondary': '#B7C4FF',
+        'dark-on-secondary': '#1D2C63',
+        'dark-secondary-container': '#35437B',
+        'dark-on-secondary-container': '#DCE1FF',
+        'dark-tertiary': '#FFB59C',
+        'dark-on-tertiary': '#5C1900',
+        'dark-tertiary-container': '#832700',
+        'dark-on-tertiary-container': '#FFDBCF',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#11131B',
+        'dark-on-background': '#E2E1ED',
+        'dark-surface': '#11131B',
+        'dark-surface-dim': '#11131B',
+        'dark-surface-bright': '#373942',
+        'dark-surface-container-lowest': '#0C0E16',
+        'dark-surface-container-low': '#1A1B23',
+        'dark-surface-container': '#1E1F27',
+        'dark-surface-container-high': '#282932',
+        'dark-surface-container-highest': '#33343D',
+        'dark-on-surface': '#E2E1ED',
+        'dark-surface-variant': '#434655',
+        'dark-on-surface-variant': '#C4C5D7',
+        'dark-outline': '#8E90A0',
+        'dark-outline-variant': '#434655',
+        'dark-inverse-surface': '#E2E1ED',
+        'dark-inverse-on-surface': '#2E3039',
+        'dark-inverse-primary': '#2151DA',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        '2xl': '32px',
+        'section': '24px',
+      },
+      fontFamily: {
+        'display': ['"Red Hat Text"', 'sans-serif'],
+        'headline': ['"Red Hat Text"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.35px', fontWeight: '700' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'mono-lg': ['20px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'mono-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;family=Red+Hat+Text:wght@500;600;700&amp;family=Source+Code+Pro:wght@500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+  </style>
+</head>
+<body class="bg-light-background dark:bg-dark-background text-light-on-background dark:text-dark-on-background font-body antialiased m-0 p-0">
+
+  <div class="min-h-[1024px] grid grid-cols-1 lg:grid-cols-2 w-full" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Left Architectural Brand & Market Telemetry Panel (Quiet Industrial Slate) -->
+    <aside class="bg-rail dark:bg-dark-surface-container-lowest text-on-rail dark:text-dark-on-surface border-b lg:border-b-0 lg:border-r border-light-outline-variant dark:border-dark-outline-variant p-xl lg:p-2xl flex flex-col justify-between gap-2xl min-h-0 lg:min-h-[1024px]" data-stitch-vh="lg:min-h-[1024px]===lg:min-h-screen">
+
+      <!-- Top Brand Lockup -->
+      <header class="flex items-center justify-between">
+        <div class="flex items-center gap-md">
+          <div class="w-10 h-10 rounded bg-light-primary text-light-on-primary flex items-center justify-center font-headline text-title-md">
+            SP
+          </div>
+          <div>
+            <div data-design-text-token="title-md" class="font-title text-title-md text-on-rail dark:text-dark-on-surface leading-tight">StockPulse</div>
+            <div data-design-text-token="body-sm" class="font-body text-body-sm text-rail-muted dark:text-dark-on-surface-variant">Market intelligence</div>
+          </div>
+        </div>
+        <span class="hidden sm:inline-flex items-center gap-xs px-md py-xs rounded-full bg-rail-active dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant font-mono text-mono-sm text-on-positive-container dark:text-positive-container">
+          <span class="w-2 h-2 rounded-full bg-on-positive-container dark:bg-positive-container"></span>
+          LIVE FEED
+        </span>
+      </header>
+
+      <!-- Center Value Proposition & Coverage Cards -->
+      <div class="max-w-lg flex flex-col gap-xl my-auto">
+        <div class="flex flex-col gap-md">
+          <h1 data-design-text-token="display-lg" class="font-display text-display-lg-mobile lg:text-display-lg text-on-rail dark:text-dark-on-surface text-balance">
+            Clarity for every session.
+          </h1>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-rail-muted dark:text-dark-on-surface-variant text-pretty max-w-prose">
+            Track Indian and US equities with delayed Yahoo Finance quotes, persistent watchlists, and a workspace designed for focus.
+          </p>
+        </div>
+
+        <!-- Coverage & Data Cards -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-md items-stretch">
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="outlined" class="h-full bg-rail-active dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant rounded-md p-lg flex flex-col justify-between gap-xs">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-rail-muted dark:text-dark-on-surface-variant">Coverage</span>
+            <span data-design-text-token="title-md" class="font-title text-title-md text-on-rail dark:text-dark-on-surface">NSE + US majors</span>
+          </article>
+
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="outlined" class="h-full bg-rail-active dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant rounded-md p-lg flex flex-col justify-between gap-xs">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-rail-muted dark:text-dark-on-surface-variant">Data</span>
+            <span data-design-text-token="title-md" class="font-title text-title-md text-on-rail dark:text-dark-on-surface">Yahoo Finance</span>
+          </article>
+        </div>
+
+        <!-- Institutional Market Telemetry Preview -->
+        <div class="bg-rail-active dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant rounded-md p-lg flex flex-col gap-md">
+          <div class="flex items-center justify-between">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-rail-muted dark:text-dark-on-surface-variant">Session Benchmarks</span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-rail-muted dark:text-dark-on-surface-variant tabular-nums">DELAYED 15M</span>
+          </div>
+          <div class="grid grid-cols-3 gap-md pt-sm border-t border-light-outline-variant dark:border-dark-outline-variant">
+            <div class="flex flex-col gap-xs">
+              <div data-design-text-token="mono-sm" class="font-mono text-mono-sm text-rail-muted dark:text-dark-on-surface-variant">NIFTY 50</div>
+              <div data-design-text-token="mono-md" class="font-mono text-mono-md text-on-rail dark:text-dark-on-surface tabular-nums">24,274.90</div>
+              <div class="flex items-center justify-between gap-xs">
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-positive-container dark:text-positive-container tabular-nums">+0.74%</span>
+                <svg class="w-12 h-4 shrink-0" viewBox="0 0 48 16" fill="none" aria-hidden="true">
+                  <polyline points="1,13 10,11 20,12 30,7 40,5 47,2" stroke="#059669" stroke-width="1.6" stroke-linecap="round"></polyline>
+                </svg>
+              </div>
+            </div>
+            <div class="flex flex-col gap-xs">
+              <div data-design-text-token="mono-sm" class="font-mono text-mono-sm text-rail-muted dark:text-dark-on-surface-variant">S&amp;P 500</div>
+              <div data-design-text-token="mono-md" class="font-mono text-mono-md text-on-rail dark:text-dark-on-surface tabular-nums">5,984.42</div>
+              <div class="flex items-center justify-between gap-xs">
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-positive-container dark:text-positive-container tabular-nums">+1.18%</span>
+                <svg class="w-12 h-4 shrink-0" viewBox="0 0 48 16" fill="none" aria-hidden="true">
+                  <polyline points="1,14 10,12 20,9 30,10 40,5 47,2" stroke="#059669" stroke-width="1.6" stroke-linecap="round"></polyline>
+                </svg>
+              </div>
+            </div>
+            <div class="flex flex-col gap-xs">
+              <div data-design-text-token="mono-sm" class="font-mono text-mono-sm text-rail-muted dark:text-dark-on-surface-variant">NASDAQ</div>
+              <div data-design-text-token="mono-md" class="font-mono text-mono-md text-on-rail dark:text-dark-on-surface tabular-nums">21,148.90</div>
+              <div class="flex items-center justify-between gap-xs">
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-positive-container dark:text-positive-container tabular-nums">+1.64%</span>
+                <svg class="w-12 h-4 shrink-0" viewBox="0 0 48 16" fill="none" aria-hidden="true">
+                  <polyline points="1,15 10,13 20,10 30,8 40,4 47,1" stroke="#059669" stroke-width="1.6" stroke-linecap="round"></polyline>
+                </svg>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Institutional Trust & Disclaimer -->
+      <footer class="pt-md border-t border-light-outline-variant dark:border-dark-outline-variant flex flex-wrap items-center justify-between gap-md">
+        <div class="flex items-center gap-lg">
+          <span class="inline-flex items-center gap-xs font-mono text-mono-sm text-rail-muted dark:text-dark-on-surface-variant">
+            <span class="material-symbols-outlined text-sm" aria-hidden="true">verified_user</span>
+            256-bit TLS
+          </span>
+          <span class="inline-flex items-center gap-xs font-mono text-mono-sm text-rail-muted dark:text-dark-on-surface-variant">
+            <span class="material-symbols-outlined text-sm" aria-hidden="true">lock_open</span>
+            Zero brokerage lock-in
+          </span>
+        </div>
+        <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-rail-muted dark:text-dark-on-surface-variant">
+          Delayed quotes • Not investment advice
+        </span>
+      </footer>
+    </aside>
+
+    <!-- Right Registration Workspace -->
+    <main class="bg-light-surface-container-lowest dark:bg-dark-background p-xl lg:p-2xl flex flex-col justify-between min-h-0 lg:min-h-[1024px]" data-stitch-vh="lg:min-h-[1024px]===lg:min-h-screen">
+
+      <!-- Top Utility Bar -->
+      <div class="flex items-center justify-end">
+        <button id="themeToggleBtn" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Toggle theme" class="inline-flex items-center justify-center w-9 h-9 rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-high transition-colors duration-state-change">
+          <span id="themeToggleIcon" class="material-symbols-outlined text-lg">dark_mode</span>
+        </button>
+      </div>
+
+      <!-- Centered Create Account Card -->
+      <div class="w-full max-w-md mx-auto my-auto py-xl">
+        <section aria-labelledby="create-account-heading" class="bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant rounded-md p-xl lg:p-2xl flex flex-col gap-lg">
+          <header class="flex flex-col gap-xs">
+            <h2 id="create-account-heading" data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface">
+              Create account
+            </h2>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
+              Register to save a personal watchlist
+            </p>
+          </header>
+
+          <form class="flex flex-col gap-md" onsubmit="event.preventDefault();">
+            <!-- Full Name -->
+            <div class="flex flex-col gap-xs">
+              <label for="fullName" data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface dark:text-dark-on-surface">
+                Full name
+              </label>
+              <div class="relative">
+                <span class="material-symbols-outlined text-lg text-light-on-surface-variant dark:text-dark-on-surface-variant absolute left-md top-1/2 -translate-y-1/2 pointer-events-none">person</span>
+                <input id="fullName" name="fullName" type="text" autocomplete="name" placeholder="Tanmay Samanta" class="w-full pl-2xl pr-md py-sm rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-body text-body-md placeholder:text-light-on-surface-variant focus:outline-none focus:border-light-primary focus-visible:ring-2 focus-visible:ring-light-primary">
+              </div>
+            </div>
+
+            <!-- Email Address -->
+            <div class="flex flex-col gap-xs">
+              <label for="emailAddress" data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface dark:text-dark-on-surface">
+                Email address
+              </label>
+              <div class="relative">
+                <span class="material-symbols-outlined text-lg text-light-on-surface-variant dark:text-dark-on-surface-variant absolute left-md top-1/2 -translate-y-1/2 pointer-events-none">mail</span>
+                <input id="emailAddress" name="emailAddress" type="email" autocomplete="email" placeholder="name@company.com" class="w-full pl-2xl pr-md py-sm rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-body text-body-md placeholder:text-light-on-surface-variant focus:outline-none focus:border-light-primary focus-visible:ring-2 focus-visible:ring-light-primary">
+              </div>
+            </div>
+
+            <!-- Password + Live Strength Meter -->
+            <div class="flex flex-col gap-xs">
+              <div class="flex items-center justify-between">
+                <label for="passwordInput" data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface dark:text-dark-on-surface">
+                  Password
+                </label>
+                <span id="strengthLabel" data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Min. 8 chars</span>
+              </div>
+              <div class="relative">
+                <span class="material-symbols-outlined text-lg text-light-on-surface-variant dark:text-dark-on-surface-variant absolute left-md top-1/2 -translate-y-1/2 pointer-events-none">lock</span>
+                <input id="passwordInput" name="password" type="password" autocomplete="new-password" class="w-full pl-2xl pr-2xl py-sm rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-body text-body-md focus:outline-none focus:border-light-primary focus-visible:ring-2 focus-visible:ring-light-primary">
+                <button id="togglePasswordBtn" type="button" aria-label="Show password" class="inline-flex items-center justify-center w-8 h-8 rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface absolute right-xs top-1/2 -translate-y-1/2">
+                  <span id="togglePasswordIcon" class="material-symbols-outlined text-lg">visibility</span>
+                </button>
+              </div>
+              <div class="grid grid-cols-4 gap-xs pt-xs" aria-hidden="true">
+                <div class="pw-bar h-1 rounded-full bg-light-surface-container-high dark:bg-dark-surface-container-high"></div>
+                <div class="pw-bar h-1 rounded-full bg-light-surface-container-high dark:bg-dark-surface-container-high"></div>
+                <div class="pw-bar h-1 rounded-full bg-light-surface-container-high dark:bg-dark-surface-container-high"></div>
+                <div class="pw-bar h-1 rounded-full bg-light-surface-container-high dark:bg-dark-surface-container-high"></div>
+              </div>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                At least 8 characters with a letter and a number
+              </p>
+            </div>
+
+            <!-- Confirm Password -->
+            <div class="flex flex-col gap-xs">
+              <label for="confirmPasswordInput" data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface dark:text-dark-on-surface">
+                Confirm password
+              </label>
+              <div class="relative">
+                <span class="material-symbols-outlined text-lg text-light-on-surface-variant dark:text-dark-on-surface-variant absolute left-md top-1/2 -translate-y-1/2 pointer-events-none">verified</span>
+                <input id="confirmPasswordInput" name="confirmPassword" type="password" autocomplete="new-password" class="w-full pl-2xl pr-md py-sm rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-body text-body-md focus:outline-none focus:border-light-primary focus-visible:ring-2 focus-visible:ring-light-primary">
+              </div>
+            </div>
+
+            <!-- Submit CTA -->
+            <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="submit" class="w-full mt-xs inline-flex items-center justify-center gap-sm px-lg py-md rounded bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container transition-colors duration-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary">
+              <span data-design-text-token="label-lg">Create account</span>
+              <span class="material-symbols-outlined text-base" aria-hidden="true">arrow_forward</span>
+            </button>
+
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant text-center">
+              By registering, you agree to StockPulse Terms &amp; Market Data Policy.
+            </p>
+          </form>
+
+          <!-- Footer Sign In Link -->
+          <div class="pt-md border-t border-light-outline-variant dark:border-dark-outline-variant text-center">
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+              Already registered?
+            </span>
+            <a href="#signin" data-design-text-token="label-lg" class="font-label text-label-lg text-light-primary dark:text-dark-primary hover:underline ml-xs">
+              Sign in
+            </a>
+          </div>
+        </section>
+      </div>
+
+      <!-- Bottom Spacer for Vertical Balance -->
+      <div class="hidden lg:block h-9" aria-hidden="true"></div>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      const themeBtn = document.getElementById('themeToggleBtn');
+      const themeIcon = document.getElementById('themeToggleIcon');
+      if (themeBtn) {
+        themeBtn.addEventListener('click', function () {
+          const html = document.documentElement;
+          const isDark = html.classList.toggle('dark');
+          themeIcon.textContent = isDark ? 'light_mode' : 'dark_mode';
+        });
+      }
+
+      const togglePwBtn = document.getElementById('togglePasswordBtn');
+      const pwInput = document.getElementById('passwordInput');
+      const togglePwIcon = document.getElementById('togglePasswordIcon');
+      const strengthLabel = document.getElementById('strengthLabel');
+      const bars = document.querySelectorAll('.pw-bar');
+
+      if (togglePwBtn && pwInput) {
+        togglePwBtn.addEventListener('click', function () {
+          const isPassword = pwInput.type === 'password';
+          pwInput.type = isPassword ? 'text' : 'password';
+          togglePwIcon.textContent = isPassword ? 'visibility_off' : 'visibility';
+          togglePwBtn.setAttribute('aria-label', isPassword ? 'Hide password' : 'Show password');
+        });
+
+        pwInput.addEventListener('input', function () {
+          const val = pwInput.value;
+          let score = 0;
+          if (val.length >= 8) score++;
+          if (/[A-Za-z]/.test(val)) score++;
+          if (/[0-9]/.test(val)) score++;
+          if (/[^A-Za-z0-9]/.test(val)) score++;
+
+          const labels = ['Min. 8 chars', 'Weak', 'Fair', 'Good', 'Strong'];
+          strengthLabel.textContent = labels[score];
+          bars.forEach(function (bar, idx) {
+            bar.classList.remove('bg-negative', 'bg-warning', 'bg-positive', 'bg-light-surface-container-high');
+            if (idx < score) {
+              bar.classList.add(score <= 1 ? 'bg-negative' : score <= 2 ? 'bg-warning' : 'bg-positive');
+            } else {
+              bar.classList.add('bg-light-surface-container-high');
+            }
+          });
+        });
+      }
+    })();
+  </script>
+
+
+</body></html>

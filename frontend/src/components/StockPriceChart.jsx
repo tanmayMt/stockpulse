@@ -28,7 +28,7 @@ function CandleShape(props) {
     return null;
   }
   const up = payload.close >= payload.open;
-  const color = up ? 'var(--sp-up)' : 'var(--sp-down)';
+  const color = up ? '#059669' : '#DC2626';
   const bodyTop = Math.min(payload.open, payload.close);
   const bodyBottom = Math.max(payload.open, payload.close);
   // Recharts Bar gives y/height for close value domain — approximate with payload ratios via open/close mapping
@@ -72,60 +72,61 @@ export default function StockPriceChart({
   const canCandle = chartData.some((p) => p.open != null && p.high != null && p.low != null);
 
   return (
-    <div className="sp-panel p-4">
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+    <div className="rounded-md border border-light-outline-variant bg-light-surface-container-lowest p-xl dark:border-dark-outline-variant dark:bg-dark-surface-container">
+      <div className="mb-lg flex flex-wrap items-center justify-between gap-md">
         <div>
-          <h3 className="text-sm font-semibold">Price history</h3>
-          <p className="mt-0.5 text-xs" style={{ color: 'var(--sp-muted)' }}>
+          <h3 className="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">
+            Price history
+          </h3>
+          <p className="mt-xs font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
             Interactive chart · Yahoo Finance session data
           </p>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <div className="flex gap-1" role="group" aria-label="Chart type">
+        <div className="flex flex-wrap items-center gap-sm">
+          <div
+            className="inline-flex items-center gap-xs rounded border border-light-outline-variant bg-light-surface-container-low p-xs dark:border-dark-outline-variant dark:bg-dark-surface-container-high"
+            role="group"
+            aria-label="Chart type"
+          >
             <button
               type="button"
-              className="sp-btn sp-btn-secondary"
-              style={{
-                background: mode === 'line' ? 'var(--sp-accent-soft)' : 'transparent',
-                borderColor: mode === 'line' ? 'var(--sp-accent)' : 'var(--sp-border)',
-                color: mode === 'line' ? 'var(--sp-accent)' : 'var(--sp-muted)',
-                padding: '4px 8px',
-                fontSize: 12,
-              }}
+              className={`rounded-sm px-md py-xs font-mono text-mono-sm ${
+                mode === 'line'
+                  ? 'bg-light-primary text-light-on-primary'
+                  : 'text-light-on-surface-variant dark:text-dark-on-surface-variant'
+              }`}
               onClick={() => setMode('line')}
             >
               Line
             </button>
             <button
               type="button"
-              className="sp-btn sp-btn-secondary"
               disabled={!canCandle}
-              style={{
-                background: mode === 'candle' ? 'var(--sp-accent-soft)' : 'transparent',
-                borderColor: mode === 'candle' ? 'var(--sp-accent)' : 'var(--sp-border)',
-                color: mode === 'candle' ? 'var(--sp-accent)' : 'var(--sp-muted)',
-                padding: '4px 8px',
-                fontSize: 12,
-              }}
+              className={`rounded-sm px-md py-xs font-mono text-mono-sm disabled:opacity-40 ${
+                mode === 'candle'
+                  ? 'bg-light-primary text-light-on-primary'
+                  : 'text-light-on-surface-variant dark:text-dark-on-surface-variant'
+              }`}
               onClick={() => canCandle && setMode('candle')}
             >
               Candle
             </button>
           </div>
-          <div className="flex flex-wrap gap-1" role="group" aria-label="Chart range">
+          <div
+            className="inline-flex flex-wrap items-center gap-xs rounded border border-light-outline-variant bg-light-surface-container-low p-xs dark:border-dark-outline-variant dark:bg-dark-surface-container-high"
+            role="group"
+            aria-label="Chart range"
+          >
             {RANGES.map((r) => (
               <button
                 key={r.id}
                 type="button"
                 onClick={() => onRangeChange(r.id)}
-                className="sp-btn"
-                style={{
-                  padding: '4px 8px',
-                  fontSize: 12,
-                  background: range === r.id ? 'var(--sp-accent)' : 'transparent',
-                  color: range === r.id ? '#fff' : 'var(--sp-muted)',
-                  border: `1px solid ${range === r.id ? 'var(--sp-accent)' : 'var(--sp-border)'}`,
-                }}
+                className={`rounded-sm px-md py-xs font-mono text-mono-sm ${
+                  range === r.id
+                    ? 'bg-light-primary text-light-on-primary'
+                    : 'text-light-on-surface-variant dark:text-dark-on-surface-variant'
+                }`}
               >
                 {r.label}
               </button>
@@ -137,35 +138,37 @@ export default function StockPriceChart({
       {loading ? (
         <div className="skeleton h-72 w-full" />
       ) : !chartData.length ? (
-        <p className="py-16 text-center text-sm" style={{ color: 'var(--sp-muted)' }}>
+        <p className="py-16 text-center font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
           Historical data is unavailable for this range.
         </p>
       ) : mode === 'candle' && canCandle ? (
-        <div className="h-72 w-full">
+        <div className="h-72 w-full rounded border border-light-outline-variant bg-light-surface p-md dark:border-dark-outline-variant dark:bg-dark-surface-container-low">
           <ResponsiveContainer width="100%" height="100%">
             <ComposedChart data={chartData}>
-              <CartesianGrid stroke="var(--sp-border)" strokeDasharray="3 3" vertical={false} />
+              <CartesianGrid stroke="#C4C5D7" strokeOpacity={0.45} strokeDasharray="4 4" vertical={false} />
               <XAxis
                 dataKey="t"
                 tickFormatter={(v) =>
                   new Date(v).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })
                 }
                 minTickGap={32}
-                stroke="var(--sp-muted)"
+                stroke="#434655"
                 fontSize={11}
               />
               <YAxis
                 domain={['auto', 'auto']}
                 tickFormatter={(v) => formatPrice(v, currency)}
                 width={84}
-                stroke="var(--sp-muted)"
+                stroke="#434655"
                 fontSize={11}
               />
               <Tooltip
                 contentStyle={{
-                  background: 'var(--sp-surface)',
-                  border: '1px solid var(--sp-border)',
+                  background: '#FFFFFF',
+                  border: '1px solid #C4C5D7',
                   borderRadius: 8,
+                  fontFamily: 'Source Code Pro, monospace',
+                  fontSize: 12,
                 }}
                 labelFormatter={(v) => formatDateTime(v)}
                 formatter={(v, name) => [formatPrice(v, currency), name]}
@@ -175,37 +178,39 @@ export default function StockPriceChart({
           </ResponsiveContainer>
         </div>
       ) : (
-        <div className="h-72 w-full">
+        <div className="h-72 w-full rounded border border-light-outline-variant bg-light-surface p-md dark:border-dark-outline-variant dark:bg-dark-surface-container-low">
           <ResponsiveContainer width="100%" height="100%">
             <AreaChart data={chartData}>
               <defs>
                 <linearGradient id="priceFill" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="var(--sp-accent)" stopOpacity={0.28} />
-                  <stop offset="100%" stopColor="var(--sp-accent)" stopOpacity={0.02} />
+                  <stop offset="0%" stopColor="#0037B0" stopOpacity={0.22} />
+                  <stop offset="100%" stopColor="#0037B0" stopOpacity={0} />
                 </linearGradient>
               </defs>
-              <CartesianGrid stroke="var(--sp-border)" strokeDasharray="3 3" vertical={false} />
+              <CartesianGrid stroke="#C4C5D7" strokeOpacity={0.45} strokeDasharray="4 4" vertical={false} />
               <XAxis
                 dataKey="t"
                 tickFormatter={(v) =>
                   new Date(v).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })
                 }
                 minTickGap={32}
-                stroke="var(--sp-muted)"
+                stroke="#434655"
                 fontSize={11}
               />
               <YAxis
                 domain={['auto', 'auto']}
                 tickFormatter={(v) => formatPrice(v, currency)}
                 width={84}
-                stroke="var(--sp-muted)"
+                stroke="#434655"
                 fontSize={11}
               />
               <Tooltip
                 contentStyle={{
-                  background: 'var(--sp-surface)',
-                  border: '1px solid var(--sp-border)',
+                  background: '#FFFFFF',
+                  border: '1px solid #C4C5D7',
                   borderRadius: 8,
+                  fontFamily: 'Source Code Pro, monospace',
+                  fontSize: 12,
                 }}
                 labelFormatter={(v) => formatDateTime(v)}
                 formatter={(v) => [formatPrice(v, currency), 'Close']}
@@ -213,10 +218,12 @@ export default function StockPriceChart({
               <Area
                 type="monotone"
                 dataKey="close"
-                stroke="var(--sp-accent)"
+                stroke="#0037B0"
                 fill="url(#priceFill)"
-                strokeWidth={2}
+                strokeWidth={2.5}
                 isAnimationActive={false}
+                dot={false}
+                activeDot={{ r: 5, stroke: '#FFFFFF', strokeWidth: 2, fill: '#0037B0' }}
               />
             </AreaChart>
           </ResponsiveContainer>

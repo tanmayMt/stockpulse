@@ -4,6 +4,7 @@ import StockTable from '../components/StockTable';
 import DataDisclaimer from '../components/DataDisclaimer';
 import LoadingSkeleton from '../components/LoadingSkeleton';
 import ErrorState from '../components/ErrorState';
+import MsIcon from '../components/MsIcon';
 import { getErrorMessage } from '../services/api';
 import { useDebounce } from '../hooks/useDebounce';
 
@@ -48,91 +49,110 @@ export default function ExplorePage() {
   }, [page, market, sort, order, debouncedQ]);
 
   return (
-    <div className="space-y-5">
-      <div>
-        <h1 className="text-xl font-semibold tracking-tight">Explore stocks</h1>
-        <p className="mt-1 text-sm" style={{ color: 'var(--sp-muted)' }}>
-          Search, filter and compare Indian and US equities
-        </p>
+    <>
+      <div className="flex flex-wrap items-end justify-between gap-lg">
+        <div>
+          <h1 className="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface">
+            Explore Stocks
+          </h1>
+          <p className="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
+            Search, filter and compare Indian and US equities
+          </p>
+        </div>
       </div>
 
       <DataDisclaimer stale={meta?.stale} warning={meta?.warning} retrievedAt={meta?.retrievedAt} />
 
-      <div className="flex flex-wrap gap-3">
-        <input
-          value={q}
-          onChange={(e) => {
-            setPage(1);
-            setQ(e.target.value);
-          }}
-          placeholder="Filter by name or ticker"
-          className="sp-input min-w-[220px] flex-1"
-          aria-label="Filter stocks"
-        />
-        <select
-          value={market}
-          onChange={(e) => {
-            setPage(1);
-            setMarket(e.target.value);
-          }}
-          className="sp-input w-auto"
-          aria-label="Market filter"
-        >
-          <option value="">All markets</option>
-          <option value="IN">Indian (NSE)</option>
-          <option value="US">United States</option>
-        </select>
-        <select
-          value={`${sort}:${order}`}
-          onChange={(e) => {
-            const [s, o] = e.target.value.split(':');
-            setSort(s);
-            setOrder(o);
-          }}
-          className="sp-input w-auto"
-          aria-label="Sort stocks"
-        >
-          <option value="name:asc">Name A–Z</option>
-          <option value="name:desc">Name Z–A</option>
-          <option value="price:desc">Price high–low</option>
-          <option value="price:asc">Price low–high</option>
-          <option value="change:desc">% change high–low</option>
-          <option value="change:asc">% change low–high</option>
-        </select>
-      </div>
-
-      {loading ? (
-        <LoadingSkeleton rows={8} />
-      ) : error ? (
-        <ErrorState message={error} onRetry={load} />
-      ) : (
-        <>
-          <StockTable stocks={stocks} showMarketCap showWatchlist />
-          <div className="flex items-center justify-between text-sm">
-            <p style={{ color: 'var(--sp-muted)' }}>
-              Page {pagination.page} of {pagination.totalPages} · {pagination.total} stocks
-            </p>
-            <div className="flex gap-2">
-              <button
-                type="button"
-                disabled={page <= 1}
-                onClick={() => setPage((p) => p - 1)}
-                className="sp-btn sp-btn-secondary disabled:opacity-40"
-              >
-                Previous
-              </button>
-              <button
-                type="button"
-                disabled={page >= pagination.totalPages}
-                onClick={() => setPage((p) => p + 1)}
-                className="sp-btn sp-btn-secondary disabled:opacity-40"
-              >
-                Next
-              </button>
-            </div>
+      <div className="overflow-hidden rounded-md border border-light-outline-variant bg-light-surface-container-lowest dark:border-dark-outline-variant dark:bg-dark-surface-container">
+        <div className="flex flex-wrap items-center gap-md border-b border-light-outline-variant px-xl py-lg dark:border-dark-outline-variant">
+          <div className="relative min-w-[220px] flex-1">
+            <MsIcon
+              name="search"
+              className="pointer-events-none absolute left-md top-1/2 -translate-y-1/2 text-lg text-light-on-surface-variant dark:text-dark-on-surface-variant"
+            />
+            <input
+              value={q}
+              onChange={(e) => {
+                setPage(1);
+                setQ(e.target.value);
+              }}
+              placeholder="Filter by name or ticker"
+              className="w-full rounded border border-light-outline-variant bg-light-surface py-sm pl-2xl pr-md font-body text-body-md text-light-on-surface focus:border-light-primary focus:outline-none dark:border-dark-outline-variant dark:bg-dark-surface dark:text-dark-on-surface"
+              aria-label="Filter stocks"
+            />
           </div>
-        </>
-      )}
-    </div>
+          <select
+            value={market}
+            onChange={(e) => {
+              setPage(1);
+              setMarket(e.target.value);
+            }}
+            className="sp-input w-auto"
+            aria-label="Market filter"
+          >
+            <option value="">All markets</option>
+            <option value="US">US</option>
+            <option value="IN">India</option>
+          </select>
+          <select
+            value={sort}
+            onChange={(e) => setSort(e.target.value)}
+            className="sp-input w-auto"
+            aria-label="Sort by"
+          >
+            <option value="name">Name</option>
+            <option value="symbol">Symbol</option>
+            <option value="price">Price</option>
+            <option value="changePercent">Change %</option>
+            <option value="marketCap">Market cap</option>
+          </select>
+          <select
+            value={order}
+            onChange={(e) => setOrder(e.target.value)}
+            className="sp-input w-auto"
+            aria-label="Sort order"
+          >
+            <option value="asc">Ascending</option>
+            <option value="desc">Descending</option>
+          </select>
+        </div>
+
+        {loading ? (
+          <div className="p-xl">
+            <LoadingSkeleton rows={8} />
+          </div>
+        ) : error ? (
+          <div className="p-xl">
+            <ErrorState message={error} onRetry={load} />
+          </div>
+        ) : (
+          <StockTable stocks={stocks} showMarketCap showSparkline={false} showWatchlist showInspect showExchange />
+        )}
+
+        <div className="flex flex-wrap items-center justify-between gap-md border-t border-light-outline-variant px-xl py-lg dark:border-dark-outline-variant">
+          <p className="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+            Page {pagination.page || page} of {pagination.totalPages || 1} · {pagination.total || 0} symbols
+          </p>
+          <div className="flex gap-sm">
+            <button
+              type="button"
+              className="sp-btn sp-btn-secondary"
+              disabled={page <= 1 || loading}
+              onClick={() => setPage((p) => Math.max(1, p - 1))}
+            >
+              Previous
+            </button>
+            <button
+              type="button"
+              className="sp-btn sp-btn-secondary"
+              disabled={page >= (pagination.totalPages || 1) || loading}
+              onClick={() => setPage((p) => p + 1)}
+            >
+              Next
+            </button>
+          </div>
+        </div>
+      </div>
+    </>
   );
 }

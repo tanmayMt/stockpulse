@@ -1,8 +1,22 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Eye, EyeOff } from 'lucide-react';
+import MsIcon from '../components/MsIcon';
 import { useAuth } from '../context/AuthContext';
 import { getErrorMessage } from '../services/api';
+
+const inputClass =
+  'w-full rounded border border-light-outline-variant bg-light-surface py-sm pl-2xl pr-md font-body text-body-md text-light-on-surface placeholder:text-light-on-surface-variant focus:border-light-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:border-dark-outline-variant dark:bg-dark-surface dark:text-dark-on-surface';
+
+function passwordScore(val) {
+  let score = 0;
+  if (val.length >= 8) score += 1;
+  if (/[A-Za-z]/.test(val)) score += 1;
+  if (/[0-9]/.test(val)) score += 1;
+  if (/[^A-Za-z0-9]/.test(val)) score += 1;
+  return score;
+}
+
+const STRENGTH_LABELS = ['Min. 8 chars', 'Weak', 'Fair', 'Good', 'Strong'];
 
 export default function RegisterPage() {
   const { register } = useAuth();
@@ -16,6 +30,8 @@ export default function RegisterPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+
+  const score = useMemo(() => passwordScore(form.password), [form.password]);
 
   const onSubmit = async (e) => {
     e.preventDefault();
@@ -36,92 +52,188 @@ export default function RegisterPage() {
   };
 
   return (
-    <form onSubmit={onSubmit} className="sp-panel p-6" noValidate>
-      <h1 className="text-xl font-semibold tracking-tight">Create account</h1>
-      <p className="mt-1 text-sm" style={{ color: 'var(--sp-muted)' }}>
-        Register to save a personal watchlist
-      </p>
+    <section
+      aria-labelledby="create-account-heading"
+      className="flex flex-col gap-lg rounded-md border border-light-outline-variant bg-light-surface-container-lowest p-xl dark:border-dark-outline-variant dark:bg-dark-surface-container lg:p-2xl"
+    >
+      <header className="flex flex-col gap-xs">
+        <h2
+          id="create-account-heading"
+          className="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface"
+        >
+          Create account
+        </h2>
+        <p className="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
+          Register to save a personal watchlist
+        </p>
+      </header>
 
       {error ? (
         <p
-          className="mt-4 rounded-md border px-3 py-2 text-sm"
-          style={{ borderColor: 'color-mix(in srgb, var(--sp-down) 40%, var(--sp-border))', color: 'var(--sp-down)' }}
+          className="rounded border border-negative-container bg-negative-container px-md py-sm font-body text-body-sm text-on-negative-container"
           role="alert"
         >
           {error}
         </p>
       ) : null}
 
-      {[
-        { id: 'fullName', label: 'Full name', type: 'text', autoComplete: 'name' },
-        { id: 'email', label: 'Email address', type: 'email', autoComplete: 'email' },
-      ].map((field) => (
-        <div key={field.id} className="mt-4">
-          <label className="block text-sm font-medium" htmlFor={field.id}>
-            {field.label}
+      <form className="flex flex-col gap-md" onSubmit={onSubmit} noValidate>
+        <div className="flex flex-col gap-xs">
+          <label htmlFor="fullName" className="font-label text-label-lg text-light-on-surface dark:text-dark-on-surface">
+            Full name
           </label>
-          <input
-            id={field.id}
-            type={field.type}
-            autoComplete={field.autoComplete}
-            required
-            value={form[field.id]}
-            onChange={(e) => setForm((f) => ({ ...f, [field.id]: e.target.value }))}
-            className="sp-input mt-1"
-          />
+          <div className="relative">
+            <MsIcon
+              name="person"
+              className="pointer-events-none absolute left-md top-1/2 -translate-y-1/2 text-lg text-light-on-surface-variant dark:text-dark-on-surface-variant"
+            />
+            <input
+              id="fullName"
+              name="fullName"
+              type="text"
+              autoComplete="name"
+              required
+              placeholder="Tanmay Samanta"
+              value={form.fullName}
+              onChange={(e) => setForm((f) => ({ ...f, fullName: e.target.value }))}
+              className={inputClass}
+            />
+          </div>
         </div>
-      ))}
 
-      <label className="mt-4 block text-sm font-medium" htmlFor="password">
-        Password
-      </label>
-      <div className="relative mt-1">
-        <input
-          id="password"
-          type={showPassword ? 'text' : 'password'}
-          autoComplete="new-password"
-          required
-          minLength={8}
-          value={form.password}
-          onChange={(e) => setForm((f) => ({ ...f, password: e.target.value }))}
-          className="sp-input pr-10"
-        />
+        <div className="flex flex-col gap-xs">
+          <label
+            htmlFor="emailAddress"
+            className="font-label text-label-lg text-light-on-surface dark:text-dark-on-surface"
+          >
+            Email address
+          </label>
+          <div className="relative">
+            <MsIcon
+              name="mail"
+              className="pointer-events-none absolute left-md top-1/2 -translate-y-1/2 text-lg text-light-on-surface-variant dark:text-dark-on-surface-variant"
+            />
+            <input
+              id="emailAddress"
+              name="emailAddress"
+              type="email"
+              autoComplete="email"
+              required
+              placeholder="name@company.com"
+              value={form.email}
+              onChange={(e) => setForm((f) => ({ ...f, email: e.target.value }))}
+              className={inputClass}
+            />
+          </div>
+        </div>
+
+        <div className="flex flex-col gap-xs">
+          <div className="flex items-center justify-between">
+            <label
+              htmlFor="passwordInput"
+              className="font-label text-label-lg text-light-on-surface dark:text-dark-on-surface"
+            >
+              Password
+            </label>
+            <span className="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+              {STRENGTH_LABELS[score]}
+            </span>
+          </div>
+          <div className="relative">
+            <MsIcon
+              name="lock"
+              className="pointer-events-none absolute left-md top-1/2 -translate-y-1/2 text-lg text-light-on-surface-variant dark:text-dark-on-surface-variant"
+            />
+            <input
+              id="passwordInput"
+              name="password"
+              type={showPassword ? 'text' : 'password'}
+              autoComplete="new-password"
+              required
+              minLength={8}
+              value={form.password}
+              onChange={(e) => setForm((f) => ({ ...f, password: e.target.value }))}
+              className={`${inputClass} pr-2xl`}
+            />
+            <button
+              type="button"
+              aria-label={showPassword ? 'Hide password' : 'Show password'}
+              className="absolute right-xs top-1/2 inline-flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded text-light-on-surface-variant hover:text-light-on-surface dark:text-dark-on-surface-variant"
+              onClick={() => setShowPassword((v) => !v)}
+            >
+              <MsIcon name={showPassword ? 'visibility_off' : 'visibility'} className="text-lg" />
+            </button>
+          </div>
+          <div className="grid grid-cols-4 gap-xs pt-xs" aria-hidden="true">
+            {[0, 1, 2, 3].map((idx) => {
+              const active = idx < score;
+              const tone =
+                score <= 1 ? 'bg-negative' : score <= 2 ? 'bg-warning' : 'bg-positive';
+              return (
+                <div
+                  key={idx}
+                  className={`h-1 rounded-full ${
+                    active ? tone : 'bg-light-surface-container-high dark:bg-dark-surface-container-high'
+                  }`}
+                />
+              );
+            })}
+          </div>
+          <p className="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+            At least 8 characters with a letter and a number
+          </p>
+        </div>
+
+        <div className="flex flex-col gap-xs">
+          <label
+            htmlFor="confirmPasswordInput"
+            className="font-label text-label-lg text-light-on-surface dark:text-dark-on-surface"
+          >
+            Confirm password
+          </label>
+          <div className="relative">
+            <MsIcon
+              name="verified"
+              className="pointer-events-none absolute left-md top-1/2 -translate-y-1/2 text-lg text-light-on-surface-variant dark:text-dark-on-surface-variant"
+            />
+            <input
+              id="confirmPasswordInput"
+              name="confirmPassword"
+              type={showPassword ? 'text' : 'password'}
+              autoComplete="new-password"
+              required
+              value={form.confirmPassword}
+              onChange={(e) => setForm((f) => ({ ...f, confirmPassword: e.target.value }))}
+              className={inputClass}
+            />
+          </div>
+        </div>
+
         <button
-          type="button"
-          className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-1"
-          onClick={() => setShowPassword((v) => !v)}
-          aria-label={showPassword ? 'Hide password' : 'Show password'}
+          type="submit"
+          disabled={busy}
+          className="mt-xs inline-flex w-full items-center justify-center gap-sm rounded bg-light-primary px-lg py-md font-label text-label-lg text-light-on-primary transition-colors duration-state-change hover:bg-light-primary-container focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary disabled:opacity-55"
         >
-          {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+          <span>{busy ? 'Creating account…' : 'Create account'}</span>
+          {!busy ? <MsIcon name="arrow_forward" className="text-base" /> : null}
         </button>
-      </div>
-      <p className="mt-1 text-xs" style={{ color: 'var(--sp-muted)' }}>
-        At least 8 characters with a letter and a number
-      </p>
 
-      <label className="mt-4 block text-sm font-medium" htmlFor="confirmPassword">
-        Confirm password
-      </label>
-      <input
-        id="confirmPassword"
-        type={showPassword ? 'text' : 'password'}
-        autoComplete="new-password"
-        required
-        value={form.confirmPassword}
-        onChange={(e) => setForm((f) => ({ ...f, confirmPassword: e.target.value }))}
-        className="sp-input mt-1"
-      />
+        <p className="text-center font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+          By registering, you agree to StockPulse Terms &amp; Market Data Policy.
+        </p>
+      </form>
 
-      <button type="submit" disabled={busy} className="sp-btn sp-btn-primary mt-6 w-full py-2.5">
-        {busy ? 'Creating account…' : 'Create account'}
-      </button>
-
-      <p className="mt-4 text-center text-sm" style={{ color: 'var(--sp-muted)' }}>
-        Already registered?{' '}
-        <Link to="/login" className="font-medium" style={{ color: 'var(--sp-accent)' }}>
+      <div className="border-t border-light-outline-variant pt-md text-center dark:border-dark-outline-variant">
+        <span className="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+          Already registered?
+        </span>{' '}
+        <Link
+          to="/login"
+          className="ml-xs font-label text-label-lg text-light-primary hover:underline dark:text-dark-primary"
+        >
           Sign in
         </Link>
-      </p>
-    </form>
+      </div>
+    </section>
   );
 }

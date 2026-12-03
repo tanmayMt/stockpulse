@@ -8,8 +8,13 @@ import FinancialStat from '../components/FinancialStat';
 import DataDisclaimer from '../components/DataDisclaimer';
 import LoadingSkeleton from '../components/LoadingSkeleton';
 import ErrorState from '../components/ErrorState';
+import MarketStatus from '../components/MarketStatus';
 import { formatCompact, formatDateTime, formatPrice } from '../utils/format';
-import { getErrorMessage } from '../services/api';
+import { api, getErrorMessage } from '../services/api';
+
+function initials(symbol = '') {
+  return String(symbol).replace(/[^A-Za-z]/g, '').slice(0, 2).toUpperCase() || '•';
+}
 
 export default function StockDetailPage() {
   const { symbol } = useParams();
@@ -19,6 +24,28 @@ export default function StockDetailPage() {
   const [loading, setLoading] = useState(true);
   const [historyLoading, setHistoryLoading] = useState(true);
   const [error, setError] = useState('');
+  const [feed, setFeed] = useState({ status: 'checking', retrievedAt: null });
+
+  useEffect(() => {
+    let cancelled = false;
+    async function ping() {
+      try {
+        const res = await api.get('/health');
+        if (!cancelled) {
+          setFeed({
+            status: res.data.data.status,
+            retrievedAt: res.data.data.lastSuccessfulMarketFetchAt || res.data.data.timestamp,
+          });
+        }
+      } catch {
+        if (!cancelled) setFeed({ status: 'unavailable', retrievedAt: null });
+      }
+    }
+    ping();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -77,34 +104,66 @@ export default function StockDetailPage() {
   ];
 
   return (
-    <div className="space-y-5">
-      <nav className="text-xs" style={{ color: 'var(--sp-muted)' }} aria-label="Breadcrumb">
-        <Link to="/explore" className="hover:underline">
+    <>
+      <nav
+        className="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant"
+        aria-label="Breadcrumb"
+      >
+        <Link to="/dashboard" className="hover:text-light-primary dark:hover:text-dark-primary">
+          Overview
+        </Link>
+        <span className="mx-sm">/</span>
+        <Link to="/explore" className="hover:text-light-primary dark:hover:text-dark-primary">
           Explore
         </Link>
-        <span className="mx-1.5">/</span>
-        <span style={{ color: 'var(--sp-text)' }}>{stock.symbol}</span>
+        <span className="mx-sm">/</span>
+        <span className="text-light-on-surface dark:text-dark-on-surface">{stock.symbol}</span>
       </nav>
 
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <p className="text-sm" style={{ color: 'var(--sp-muted)' }}>
-            {stock.symbol} · {stock.exchange || '—'} · {stock.currency || '—'}
-          </p>
-          <h1 className="mt-1 text-2xl font-semibold tracking-tight">
-            {stock.companyName || stock.longName || stock.shortName}
-          </h1>
-          <div className="mt-3 flex flex-wrap items-end gap-4">
-            <p className="text-3xl font-semibold tabular">{formatPrice(stock.price, stock.currency)}</p>
-            <PriceChange change={stock.change} changePercent={stock.changePercent} size="lg" />
+      <article className="rounded-md border border-light-outline-variant bg-light-surface-container-lowest p-xl dark:border-dark-outline-variant dark:bg-dark-surface-container">
+        <header className="flex flex-wrap items-start justify-between gap-lg border-b border-light-outline-variant pb-lg dark:border-dark-outline-variant">
+          <div className="flex items-center gap-md">
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded border border-light-outline-variant bg-light-secondary-container font-mono text-mono-md text-light-on-secondary-container dark:border-dark-outline-variant">
+              {initials(stock.symbol)}
+            </span>
+            <div>
+              <div className="flex flex-wrap items-center gap-sm">
+                <h1 className="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface">
+                  {stock.companyName || stock.longName || stock.shortName}
+                </h1>
+                <span className="rounded-sm bg-light-surface-container px-sm py-xs font-mono text-mono-sm text-light-on-surface-variant dark:bg-dark-surface-container-high dark:text-dark-on-surface-variant">
+                  {(stock.exchange || 'EXCH') + ': ' + stock.symbol}
+                </span>
+              </div>
+              <p className="mt-xs font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                {[stock.company?.sector, stock.company?.industry].filter(Boolean).join(' • ') ||
+                  `${stock.currency || 'USD'} · ${stock.market || 'Equity'}`}
+              </p>
+            </div>
           </div>
-          <p className="mt-2 text-xs" style={{ color: 'var(--sp-muted)' }}>
-            Quote time: {formatDateTime(stock.quoteTimestamp)}
-            {stock.marketState ? ` · Market ${stock.marketState}` : ''}
-          </p>
+
+          <div className="text-left sm:text-right">
+            <div className="flex flex-wrap items-baseline gap-sm sm:justify-end">
+              <span className="font-display text-display-lg tabular-nums text-light-on-surface dark:text-dark-on-surface">
+                {formatPrice(stock.price, stock.currency)}
+              </span>
+              <PriceChange change={stock.change} changePercent={stock.changePercent} size="lg" />
+            </div>
+            <div className="mt-sm flex flex-wrap items-center gap-md sm:justify-end">
+              <MarketStatus status={feed.status} retrievedAt={stock.quoteTimestamp || feed.retrievedAt} />
+            </div>
+            <p className="mt-xs font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+              Quote {formatDateTime(stock.quoteTimestamp)}
+              {stock.marketState ? ` · ${stock.marketState}` : ''}
+              {stock.volume != null ? ` · Vol ${formatCompact(stock.volume)}` : ''}
+            </p>
+          </div>
+        </header>
+
+        <div className="mt-lg flex flex-wrap items-center justify-between gap-md">
+          <WatchlistButton symbol={stock.symbol} />
         </div>
-        <WatchlistButton symbol={stock.symbol} />
-      </div>
+      </article>
 
       <DataDisclaimer
         stale={stock.stale || history?.stale}
@@ -113,7 +172,7 @@ export default function StockDetailPage() {
         quoteTimestamp={stock.quoteTimestamp}
       />
 
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+      <div className="grid gap-lg sm:grid-cols-2 lg:grid-cols-5">
         {stats.map((s) => (
           <FinancialStat key={s.label} label={s.label} value={s.value} />
         ))}
@@ -128,23 +187,30 @@ export default function StockDetailPage() {
       />
 
       {stock.company?.description ? (
-        <section className="sp-panel p-4">
-          <h2 className="text-sm font-semibold">Company overview</h2>
-          <div className="mt-2 flex flex-wrap gap-4 text-xs" style={{ color: 'var(--sp-muted)' }}>
+        <section className="rounded-md border border-light-outline-variant bg-light-surface-container-lowest p-xl dark:border-dark-outline-variant dark:bg-dark-surface-container">
+          <h2 className="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">
+            Company overview
+          </h2>
+          <div className="mt-sm flex flex-wrap gap-lg font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
             {stock.company.sector ? <span>Sector: {stock.company.sector}</span> : null}
             {stock.company.industry ? <span>Industry: {stock.company.industry}</span> : null}
             {stock.company.country ? <span>Country: {stock.company.country}</span> : null}
             {stock.company.website ? (
-              <a href={stock.company.website} target="_blank" rel="noreferrer" style={{ color: 'var(--sp-accent)' }}>
+              <a
+                href={stock.company.website}
+                target="_blank"
+                rel="noreferrer"
+                className="text-light-primary dark:text-dark-primary"
+              >
                 Website
               </a>
             ) : null}
           </div>
-          <p className="mt-3 text-sm leading-relaxed" style={{ color: 'var(--sp-muted)' }}>
+          <p className="mt-md font-body text-body-md leading-relaxed text-light-on-surface-variant dark:text-dark-on-surface-variant">
             {stock.company.description}
           </p>
         </section>
       ) : null}
-    </div>
+    </>
   );
 }
